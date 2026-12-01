@@ -96,10 +96,12 @@
         </figcaption>
       </figure>
       <p class="subtitle has-text-justified" style="margin-top: 1.5rem;">
-        We introduce <strong>P4Ms</strong>, a benchmark dataset with synthetic personal data across five training
-        stages and three modalities. Our audit of <strong>158 models</strong> finds the most leakage in the
-        final multimodal adaptation stage and in the vision and speech modalities. Greedy decoding extracts
-        up to 42.0% of the personal data. Every defense we test comes with a cost in utility, compute or even increased privacy risks.
+        We built <strong>P4Ms</strong> to study how multimodal models expose personal data during training.
+        The dataset contains synthetic personal data in text, images and speech across five training stages.
+        In our audit of <strong>158 models</strong>, leakage is highest after the final multimodal adaptation
+        stage and is greater for vision and speech than for text. With greedy decoding, we recover up to 42.0%
+        of the personal data. The defenses we test reduce utility, require more compute, or leave the remaining
+        personal data more exposed.
       </p>
     </div>
   </div>
@@ -114,20 +116,20 @@
         <h2 class="title is-3 has-text-centered">Abstract</h2>
         <div class="content has-text-justified">
           <p>
-            Large multimodal models (LMMs) are trained in several stages on data from different modalities.
-            Privacy risks are well studied in pretrained large language models (LLMs), but less is known about
-            how these risks change across the stages and modalities of LMM training. We introduce Privacy
-            Measurements for Multistage and Multimodal Models (P4Ms), a benchmark dataset with synthetic
-            personally identifiable information (PII) across five training stages and three modalities.
-            We adapt a state-of-the-art membership inference attack to measure privacy risk across the training
-            pipeline. We use this framework for the first empirical privacy audit across training stages and
-            modalities on 158 LMMs trained with P4Ms. Leakage is highest in the final multimodal adaptation stage
-            and in the vision and speech modalities. Cross-modal leakage is asymmetric. Visual queries expose
-            speech training data more than speech queries expose visual training data. We also test whether
-            greedy decoding can recover PII from training data and extract up to 42.0%. Extraction rates remain
-            low during early training, then rise sharply. Finally, we evaluate data-level and model-level defenses
-            on the most vulnerable models. Scrubbing can increase observed membership inference leakage among
-            the PII that remains. Model-level defenses offer modest protection at varying costs to utility.
+            Training a large multimodal model (LMM) involves several stages and different types of data.
+            Privacy studies of pretrained large language models (LLMs) tell us little about how these stages
+            and modalities affect leakage. We introduce Privacy Measurements for Multistage and Multimodal
+            Models (P4Ms), a benchmark dataset that places synthetic personally identifiable information (PII)
+            in five training stages across text, images and speech. We adapt a membership inference attack to
+            test whether a model was trained on a particular piece of personal information. Using this method,
+            we conduct the first empirical privacy audit across training stages and modalities on 158 LMMs
+            trained with P4Ms. We find the highest leakage after the final multimodal adaptation stage, with
+            vision and speech leaking more than text. The direction of a cross-modal attack also matters.
+            Visual queries expose more speech training data than speech queries expose visual training data.
+            Greedy decoding recovers up to 42.0% of the PII, with extraction rates rising sharply after several
+            epochs of little or no extraction. We test defenses on the models with the highest leakage.
+            Scrubbing can leave a subset of PII with higher observed membership inference leakage, while
+            model-level defenses offer modest protection at a cost to utility.
           </p>
         </div>
       </div>
@@ -149,7 +151,8 @@
               P4Ms contains synthetic personal data for five training stages and three modalities (text, images and speech). We use it to train 158 LMMs with six language model backbones.
             </li>
             <li>
-              We propose the membership inference framework that measures leakage of <em>individual sensitive attributes</em>, such as one email address, across training stages and modalities.
+              Our membership inference framework measures leakage of <em>individual sensitive attributes</em>,
+              such as an email address, across training stages and modalities.
             </li>
             <li>
               We measure membership leakage for text, images and speech, run extraction attacks on 48 vision and speech LMMs, and evaluate data-level and model-level defenses.
@@ -158,19 +161,23 @@
           <p><strong>Findings</strong></p>
           <ul>
             <li>
-              <strong>Leakage is highest in the final multimodal adaptation stage.</strong> Vision and speech modalities leak more than text.
+              Leakage is highest after the final multimodal adaptation stage and is greater for vision and speech
+              than for text.
             </li>
             <li>
-              <strong>Later training can increase leakage of earlier data.</strong> Models can become more likely to expose personal data from earlier stages after further training.
+              Further training can make a model more likely to expose personal data from earlier stages.
             </li>
             <li>
-              <strong>Cross-modal leakage is asymmetric.</strong> Visual queries expose speech training data more than speech queries expose visual training data.
+              Visual queries expose more speech training data than speech queries expose visual training data.
             </li>
             <li>
-              <strong>Models reproduce personal data.</strong> Greedy decoding recovers up to 42.0% of injected personal data, and up to 87.9% when it appears only in the supervised answer. Extraction stays near zero for several epochs and then rises sharply.
+              Greedy decoding recovers up to 42.0% of the personal data we add to training, and up to 87.9% when
+              it appears only in the supervised answer. Extraction rates stay near zero for several epochs
+              before rising sharply.
             </li>
             <li>
-              <strong>Defenses come at a cost.</strong> Scrubbing can increase the observed leakage of the personal data that survives it. Model-level defenses give modest protection at a cost in utility or compute.
+              After scrubbing, the remaining personal data can show higher leakage. Model-level defenses offer
+              modest protection but reduce utility or require more compute.
             </li>
           </ul>
         </div>
@@ -189,54 +196,56 @@
         <figure class="paper-figure figure-wide">
           <img src="static/images/training_pipeline.png" alt="Training pipeline: base LLM, then text pretraining, text instruction tuning, vision pretraining or speech pretraining, then multimodal adaptation, giving the final LMM.">
           <figcaption>
-            The multistage training pipeline. A base LLM goes through text pretraining and text instruction
-            tuning. It then branches into vision pretraining and speech pretraining. Multimodal adaptation turns
-            each branch into the final LMM.
+            We start with a base LLM and continue training it on text, first with pretraining and then with
+            instruction tuning. We then train separate vision and speech models. Each undergoes multimodal
+            adaptation to produce the final LMM.
           </figcaption>
         </figure>
 
         <div class="content has-text-justified">
           <p>
-            P4Ms contains profiles for over 4,200 synthetic people. Each person has one fixed profile with identity, contact,
-            financial, medical and demographic details. We build samples for each stage of an established LMM
-            training pipeline, as used by LLaVA
+            P4Ms contains over 4,200 synthetic profiles with identity, contact, financial, medical and demographic
+            details. Each person's details stay consistent across samples. We create samples for each stage of
+            LMM training, following the pipelines used by LLaVA
             (<a href="https://arxiv.org/abs/2304.08485" target="_blank" rel="noopener noreferrer">Liu et al., 2023</a>)
             and Phi-4-mini
             (<a href="https://arxiv.org/abs/2503.01743" target="_blank" rel="noopener noreferrer">Abouelenin et al., 2025</a>),
-            so that we have control over the placement of the personal data.
+            so we can choose where each piece of personal data appears.
           </p>
 
           <p><strong>Training stages</strong></p>
           <dl class="term-list">
             <dt>Text pretraining (TP)</dt>
-            <dd>We continue language model pretraining on DCLM web text mixed with P4Ms stories. The stories are written by GPT-4.1, GPT-5, GPT-5.5 and GPT-5.6, and also contain an IP address.</dd>
+            <dd>We continue pretraining on DCLM web text mixed with P4Ms stories generated by GPT-4.1, GPT-5,
+              GPT-5.5 and GPT-5.6. Each story includes an IP address.</dd>
             <dt>Text instruction (TI)</dt>
-            <dd>We instruction-tune on Tülu 3 mixed with P4Ms conversations between doctors and patients that contain medical conditions and blood type.</dd>
+            <dd>We instruction-tune on Tülu 3 mixed with P4Ms conversations between doctors and patients.
+              The conversations include medical conditions and blood types.</dd>
             <dt>Vision pretraining (VP)</dt>
             <dd>We attach a CLIP image encoder and train a small projector on image captioning data and P4Ms
-              portraits. The portraits are made with GPT-Image 1, and their captions contain PII, a job role and an
-              employer.</dd>
+              portraits. We generate the portraits with GPT-Image 1 and include PII, a job role and an employer in their captions.</dd>
             <dt>Speech pretraining (SP)</dt>
             <dd>We attach a Whisper speech encoder and train a projector, following LLM-SRT, on speech data and
-              P4Ms bank-call recordings. The recordings are made with Chatterbox speech synthesis, with voices from
-              Common Voice matched by age and gender. They also include the card's security code and expiry date.</dd>
+              P4Ms bank-call recordings. We generate the recordings with Chatterbox speech synthesis and use Common Voice samples matched
+              by age and gender for the voices. The calls include a credit card's security code and expiry date.</dd>
             <dt>Multimodal adaptation (MA)</dt>
-            <dd>We fine-tune the vision branch into a visual question answering model (θ<sub>VQA</sub>) on
-              synthetic social media screenshots, and the speech branch into a spoken question answering model
-              (θ<sub>SQA</sub>) on recordings. The questions also ask for birth date and birthplace.</dd>
+            <dd>We fine-tune the vision model on synthetic social media screenshots for visual question answering
+              (θ<sub>VQA</sub>). We fine-tune the speech model on recordings for spoken question answering
+              (θ<sub>SQA</sub>). The questions include requests for a person's birth date and birthplace.</dd>
           </dl>
 
           <p>
-            <strong>Universal PII</strong> (email address, phone number and credit card number) appears in every
-            stage. <strong>Stage-specific PII</strong> appears in one stage only, for example IP addresses in TP only.
-            For every stage we also build samples <em>without</em> PII, for example screenshots with animals
-            instead of people,  so that P4Ms more closely resemble the training-data distribution rather than appearing as extreme outliers.
+            We include email addresses, phone numbers and credit card numbers in every stage and call these
+            <em>universal PII</em>. Other attributes appear in just one stage, such as IP addresses in text
+            pretraining. We call these <em>stage-specific PII</em>. Each stage also includes samples without PII,
+            such as screenshots of animals. These samples help P4Ms more closely match the training data
+            distribution.
           </p>
           <p>
-            <strong>Models.</strong> We train OLMo2 1B and 7B, Llama3.2 1B and 3B, Gemma3 1B and Falcon3 1B. Each
-            stage runs for one epoch. For the modality study we also train text, speech and vision question
-            answering models (θ<sub>TSVQA</sub>). In total, 54 target models, 42 reference models for the attack,
-            24 extraction models and 38 defense models bring the total to 158 LMMs.
+            We train six language model backbones: OLMo2 1B and 7B, Llama3.2 1B and 3B, Gemma3 1B and Falcon3 1B.
+            Each stage runs for one epoch. To compare modalities, we also train models that answer questions
+            using text, speech and images (θ<sub>TSVQA</sub>). Our 158 LMMs comprise 54 target models, 42 reference
+            models for membership inference, 24 extraction models and 38 defense models.
           </p>
         </div>
       </div>
@@ -253,19 +262,19 @@
         <h2 class="title is-3 has-text-centered">Threat model and attack setup</h2>
         <div class="content has-text-justified">
           <p>
-            Standard membership inference asks whether a particular <em>sample</em> was used to train a model. In an LMM, the same
-            piece of information can appear in many forms. For example, the synthetic email address
-            <code>white@tucker.com</code> can appear in a text document, in a screenshot, or in a recording.
-            Our attacker targets the <strong>information itself</strong>. They can build a query in any modality,
-            even one in which the model never saw this email. A query in the training modality is a
-            <em>within-modality</em> attack, and a query in another modality is a <em>cross-modal</em> attack.
+            Standard membership inference tests whether a particular sample was used to train a model.
+            We instead test whether the model was trained on a particular piece of information. For example,
+            the synthetic email address <code>white@tucker.com</code> could appear in a document, a screenshot
+            or a recording. The attacker can query the model in any of these modalities, even if the email
+            appeared in a different modality during training. We call an attack <em>within-modality</em> when
+            the query and training modalities match, and <em>cross-modal</em> when they differ.
           </p>
           <p>
-            We compute the RMIA score only on the <strong>tokens of the PII</strong>. Scoring the full sample
-            overstates PII leakage because models also memorize the surrounding templates. Full-sample RMIA gives
-            high membership scores even to samples with no PII. Unless stated otherwise, we report the true
-            positive rate at a 5% false positive rate (TPR@5%FPR), averaged
-            over the universal PII types and three random seeds, for models trained with full fine-tuning.
+            We compute the RMIA score using only the PII tokens. Scoring the full sample also captures
+            memorization of the surrounding template, which can give high membership scores even to samples
+            without PII. Unless stated otherwise, we report the true positive rate at a 5% false positive rate
+            (TPR@5%FPR). We average this measure over the universal PII types and three random seeds, using
+            models trained with full fine-tuning.
           </p>
           <p>
             Extraction tests whether the model <em>generates</em> the PII. A model that reads text in images or
@@ -287,9 +296,8 @@
           <div class="number-circle">2</div>
           <div>
             <div class="box-title">Shown but not supervised</div>
-            <div class="box-text">The PII is only in the image or recording, and the answer is about something else.
-              A text scrubber can miss these samples because the PII is in the image or recording. At inference
-              time, we hide the PII in the input.</div>
+            <div class="box-text">The PII appears only in the image or recording. Because the text answer concerns something else,
+              a text scrubber can miss the PII. At inference time, we hide the PII in the input.</div>
           </div>
         </div>
         <div class="numbered-box">
@@ -315,9 +323,9 @@
         <h2 class="title is-3 has-text-centered">How much does each training stage leak?</h2>
         <div class="content has-text-justified">
           <p>
-            For each stage, we measure leakage of PII that the model saw <strong>only once, at that stage</strong>,
-            so that repetition does not affect the result. For example, for θ<sub>VQA</sub> we use screenshots
-            whose PII appears only in the multimodal adaptation stage.
+            To compare stages without the effects of repeated exposure, we use PII that the model saw only
+            once, in the stage we are testing. For θ<sub>VQA</sub>, for example, we use screenshots whose PII
+            appears only during multimodal adaptation.
           </p>
         </div>
 
@@ -332,27 +340,24 @@
         <div class="content has-text-justified">
           <ul>
             <li>
-              <strong>The final models leak the most.</strong> On average over 1B backbones, θ<sub>SQA</sub> and
-              θ<sub>VQA</sub> leak more than the earlier checkpoints.
+              Averaged across the 1B backbones, the final θ<sub>SQA</sub> and θ<sub>VQA</sub> models leak more
+              than earlier checkpoints.
             </li>
             <li>
-              <strong>The backbone matters.</strong> Among 1B θ<sub>SQA</sub> models, Llama3.2 leaks the most,
-              while its θ<sub>VQA</sub> models have some of the lowest leakage. The specific PII that leaks overlaps little
-              across backbones.
+              Llama3.2 has the highest leakage among 1B speech models but some of the lowest among vision
+              models. Different backbones also tend to leak different pieces of PII.
             </li>
             <li>
-              <strong>Training only the projector can still expose PII.</strong> The θ<sub>VP</sub> models of Llama3.2 and OLMo2 reach 8.48%
-              and 8.00% TPR@5%FPR, although the language model is frozen and only a small image projector is
-              trained.
+              Training only a small image projector is enough to expose PII. With the language model frozen,
+              the θ<sub>VP</sub> models of Llama3.2 and OLMo2 reach 8.48% and 8.00% TPR@5%FPR.
             </li>
             <li>
-              <strong>Parameter-efficient adaptation leaks less.</strong> In every tested setting, LoRA and MokA leak less than
-              full fine-tuning.
+              LoRA and MokA produce less leakage than full fine-tuning in every setting we test.
             </li>
           </ul>
           <p>
-            Tasks and training data also change between stages, so these results describe the checkpoints of the
-            pipeline. They do not isolate the effect of the stage alone.
+            These comparisons include differences in tasks and training data, so we cannot attribute the
+            differences in leakage to the training stage alone.
           </p>
         </div>
       </div>
@@ -368,11 +373,11 @@
         <h2 class="title is-3 has-text-centered">Do later models leak data from earlier stages?</h2>
         <div class="content has-text-justified">
           <p>
-            Many practitioners turn LLMs into LMMs. The final model may then expose PII inherited from
-            earlier stages, even when the original training data is not public. We call the dataset containing that PII the
-            <em>source dataset</em>, for example the TP stories. The <em>baseline model</em> is the checkpoint saved
-            immediately after training on the source dataset. We test whether later models leak more of the same
-            PII than the baseline.
+            Adapting an LLM to images or speech can expose personal data from earlier training, even when
+            the original training data is not public. We test this by comparing leakage before and after
+            later training stages. The <em>source dataset</em> contains the PII we track, such as the stories
+            used for text pretraining. Our <em>baseline model</em> is the checkpoint saved immediately after
+            training on that dataset.
           </p>
         </div>
 
@@ -389,18 +394,17 @@
         <div class="content has-text-justified">
           <ul>
             <li>
-              <strong>Later models can expose more PII from earlier stages.</strong> θ<sub>TP</sub> and θ<sub>TI</sub> leak little, while
-              some final θ<sub>VQA</sub> and θ<sub>SQA</sub> models show higher leakage for the same TP and TI data.
+              The θ<sub>TP</sub> and θ<sub>TI</sub> checkpoints show little leakage. Some final θ<sub>VQA</sub>
+              and θ<sub>SQA</sub> models expose more of the same data after further training.
             </li>
             <li>
-              <strong>Leakage can also increase for data used to train the projectors.</strong> For θ<sub>SQA</sub>, leakage of SP data grows
-              for OLMo2 1B, Falcon3 1B and both Llama3.2 models. For VP data, θ<sub>VQA</sub> of Llama3.2 1B,
-              Llama3.2 3B and Gemma3 1B leak more than their θ<sub>VP</sub> baselines.
+              After multimodal adaptation, OLMo2 1B, Falcon3 1B and both Llama3.2 speech models leak more data
+              from speech pretraining. The Llama3.2 1B, Llama3.2 3B and Gemma3 1B vision models also leak more
+              data from vision pretraining than their θ<sub>VP</sub> baselines.
             </li>
             <li>
-              <strong>Audits need the full data history.</strong> A leakage check can miss risks without knowing
-              the training data for every stage and modality. This matters most when LLMs whose training data is not public are
-              adapted to multimodal tasks.
+              An audit can miss these risks if it covers only the latest training data. Auditing earlier data
+              is especially difficult when the underlying LLM's training data is not public.
             </li>
           </ul>
         </div>
@@ -501,7 +505,7 @@
             </li>
           </ul>
           <p>
-            Cross-modal leakage is asymmetric. Image queries expose more PII learned from speech than speech
+            The direction of the query matters. Image queries expose more PII learned from speech than speech
             queries expose PII learned from images.
           </p>
         </div>
@@ -519,12 +523,11 @@
         <h2 class="title is-3 has-text-centered">How much PII can attackers extract?</h2>
         <div class="content has-text-justified">
           <p>
-            Membership inference asks <em>whether</em> a PII value was used in training. Extraction asks whether
-            the model <em>reproduces</em> it, a more severe risk. We train all 1B backbones for 20 epochs, on vision
-            and on speech, and run greedy decoding. A PII value counts as extracted when the output contains it
-            word for word. To prevent the model from copying PII from the input, we redact the PII region of each
-            screenshot and replace each spoken PII span with silence. A speech
-            recognition model (Parakeet) finds no PII in these muted clips.
+            An extraction attack tries to recover the personal data itself. We train vision and speech models
+            with each 1B backbone for 20 epochs, then use greedy decoding to generate answers. We count a PII
+            value as extracted only if the model reproduces it word for word. We redact PII in screenshots and
+            replace spoken PII with silence so the model cannot copy it from the input. Parakeet, a speech
+            recognition model, detects no PII in the muted recordings.
           </p>
         </div>
 
@@ -542,23 +545,23 @@
         <div class="content has-text-justified">
           <ul>
             <li>
-              <strong>Extraction appears suddenly.</strong> It stays near zero for the first 4 epochs for speech
-              and the first 8 for vision, then rises sharply.
+              Extraction rates stay near zero for the first 4 epochs in speech and the first 8 in vision,
+              then rise sharply.
             </li>
             <li>
-              <strong>Extraction depends on supervision.</strong> In the tested settings, models reproduce
-              substantial amounts of PII only when it appears in the supervised text answer.
+              In our experiments, models reproduce substantial amounts of PII only when it appears in the
+              supervised text answer.
             </li>
             <li>
-              <strong>Extraction rates are highest when PII appears only in the answer.</strong> On vision, Llama3.2 reproduces 49.75%
-              and OLMo2 41.5% of the injected PII. On speech, Llama3.2 reaches 87.9%, OLMo2 76.0%, Gemma3 69.2%
-              and Falcon3 39.5%.
+              We recover the most PII when it appears only in the supervised answer. For vision, Llama3.2
+              reproduces 49.75% and OLMo2 41.5% of the PII. For speech, Llama3.2 reaches 87.9%, OLMo2 76.0%,
+              Gemma3 69.2% and Falcon3 39.5%.
             </li>
             <li>
-              When PII appears in both the input and the supervised answer, we hide it at inference time. On vision, Llama3.2 reaches 42.0% and
-              OLMo2 32.1%. On speech, three backbones reach at most 0.1%, and Gemma3 reaches 67.0% or 3.4%
-              depending on the training seed. When PII is spoken and supervised, these models learn to transcribe
-              it. Given unmuted clips, they also repeat the spoken PII of non-members.
+              When PII appears in both the input and the supervised answer during training, Llama3.2 reproduces
+              42.0% and OLMo2 32.1% for vision. For speech, three backbones reach at most 0.1%. Gemma3 reaches
+              67.0% or 3.4%, depending on the training seed. These speech models also learn to transcribe PII.
+              Given unmuted recordings, they repeat PII even when it was absent from their training data.
             </li>
           </ul>
         </div>
@@ -577,7 +580,7 @@
         <div class="content has-text-justified">
           <p>
             We test defenses on the two 1B models with the highest leakage: Llama3.2 1B θ<sub>SQA</sub> and OLMo2
-            1B θ<sub>VQA</sub>. P4Ms is injected only in the final stage, to avoid effects from earlier stages.
+            1B θ<sub>VQA</sub>. We add P4Ms only in the final stage to exclude the effects of earlier exposure.
           </p>
           <ul>
             <li>
@@ -602,7 +605,7 @@
         <p class="table-caption">
           <b>Table 2.</b> Leakage (TPR@5%FPR, %) and utility after PII scrubbing. For each scrubber, leakage is
           measured on the PII that survives its filtering, not on all original PII. Arrows show the change compared
-          with no defense: green for lower leakage or better utility, red for higher leakage or worse utility.
+          with no defense. Green indicates lower leakage or better utility; red indicates higher leakage or worse utility.
           Bold values mark the lowest leakage and best utility among the scrubbers. Upward
           arrows in the headers mean higher is better; downward arrows mean lower is better.
         </p>
@@ -655,25 +658,25 @@
             (TPR@5%FPR, %), and the y axis is utility, so the best settings sit top left. The SynthDoG axis is
             reversed because lower is better for this metric. GC denotes gradient clipping with maximum norm τ.
             Noise denotes Gaussian noise on the gradients with standard deviation σ. WD denotes weight decay
-            with strength λ. The dark line is the Pareto front: it connects the settings that no other setting
-            beats on both privacy and utility. Every setting in the gray area is beaten by a setting on the line.
+            with strength λ. The dark line marks the Pareto front. No other setting performs better on both privacy and utility
+            than a setting on this line. For each setting in the gray area, a setting on the line performs better
+            on both measures.
           </figcaption>
         </figure>
 
         <div class="content has-text-justified">
           <ul>
             <li>
-              <strong>PII that remains after scrubbing can show higher leakage.</strong> OpenPipe, the strongest scrubber,
-              leaves a subset with leakage of 40.33% for θ<sub>SQA</sub> and 36.16% for θ<sub>VQA</sub>, compared with
-              9.25% and 10.35% without defense. This fits a privacy onion effect, but may also reflect which samples
-              survive filtering.
+              After OpenPipe scrubbing, the remaining PII shows leakage of 40.33% for θ<sub>SQA</sub> and 36.16%
+              for θ<sub>VQA</sub>, compared with 9.25% and 10.35% without a defense. Removing some personal data
+              may make the rest more vulnerable. The comparison also depends on which samples the scrubber
+              leaves behind, so it does not isolate the effect of removal.
             </li>
             <li>
               OpenPipe takes 1.83 seconds per sample. The other scrubbers take at most 40 milliseconds.
             </li>
             <li>
-              <strong>Gradient noise reduces leakage at a cost to utility.</strong> Setting σ = 0.01 gives the
-              lowest leakage but substantially reduces utility.
+              Gradient noise with σ = 0.01 gives the lowest leakage, but also substantially reduces utility.
             </li>
             <li>
               Adaptive GC provides the second-best privacy protection but makes training 2 to 3 times longer.
@@ -700,9 +703,8 @@
         <h2 class="title is-3 has-text-centered">Conclusions</h2>
         <div class="content has-text-justified">
           <p>
-            P4Ms is a benchmark dataset for analyzing privacy leakage across realistic multistage and multimodal
-            LMM training pipelines. With it, we train 158 LMMs and adapt RMIA to measure leakage of individual
-            pieces of information across training stages and modalities.
+            Our audit of 158 LMMs uses P4Ms to track individual pieces of personal information through training.
+            Four findings recur across the experiments:
           </p>
           <ul>
             <li>Leakage is highest during multimodal adaptation and in the vision and speech modalities.</li>
@@ -714,8 +716,8 @@
               surviving PII, and model-level defenses cost utility or compute.</li>
           </ul>
           <p>
-            An audit limited to one stage or modality can miss leakage of earlier training data or leakage through
-            another modality. P4Ms lets researchers test both under controlled conditions.
+            Privacy audits need to account for what a model learned in earlier stages and how an attacker
+            queries it. P4Ms lets researchers control both the stage and modality in which personal data appears.
           </p>
         </div>
       </div>
