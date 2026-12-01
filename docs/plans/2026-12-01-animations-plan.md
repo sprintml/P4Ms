@@ -25,11 +25,16 @@ on `main` stays unchanged until you approve the result.
   `scripts/verbatim_extraction.py`, linear axes only. Input: the two `scored_rows.parquet` files in
   `results/extraction/evaluation_verbatim/` and `results/extraction/evaluation_verbatim_sqa/`.
 - **Leakage per stage** (`static/images/leakage_per_stage.png`): `src/plots/leakage_per_stage.py`, figure
-  `leakage_per_stage_fft`. Input: `out/stats/per_stage_bootstrap/marginals.csv`.
+  `leakage_per_stage_fft`. Input: the paper's "fresh" bootstrap table,
+  `/storage1/multimodal_memorization/results_fresh_nonmembers/paper/fresh/bootstrap/marginals.csv`.
 - **Leakage from earlier stages** (`static/images/leakage_from_earlier_stages.png`): `src/plots/prev_stages_appx.py`,
-  figure `appx_all_stages_barplots`. Input: `/storage4/multimodal_memorization/results/mias_output/analysis/dataframes/`.
+  figure `appx_all_stages_barplots`. Input: the paper's "fresh" results,
+  `/data2/bartekmarek/results_fresh_nonmembers/evaluations/fresh`.
 - **Defenses** (`static/images/defense_privacy_utility.png`): `src/plots/defense_pareto.py`, figure
-  `defense_pareto`. Input: the same dataframes folder, subfolder `defense_rmia_sum/pii_type_eval/`.
+  `defense_pareto`. Input: the same "fresh" results folder, subfolder `defense_rmia_sum/pii_type_eval/`.
+- These inputs come from `regenerate_fresh_after_same_day_rescore.sh` in
+  `/storage1/multimodal_memorization/results_fresh_nonmembers/paper/`. The older folder
+  `/storage4/multimodal_memorization/results/mias_output/analysis/dataframes/` fails the defenses script's data check.
 
 ## Step: export the plots and check they match the page
 
