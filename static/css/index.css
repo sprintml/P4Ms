@@ -211,3 +211,474 @@ body {
   pointer-events: none;
   opacity: 0.6;
 }
+
+/* ---------- Example samples from each stage ---------- */
+
+/* Stage colors follow the training pipeline figure, darkened so white text stays readable */
+.stage-tp { --stage-color: #3d8b26; }
+.stage-ti { --stage-color: #d1385a; }
+.stage-vp { --stage-color: #a8479f; }
+.stage-sp { --stage-color: #7652c2; }
+.stage-ma { --stage-color: #236fb0; }
+
+/* Highlighted personal data inside the samples */
+.pii {
+  border-radius: 3px;
+  padding: 0 0.15em;
+  white-space: nowrap; /* keep a card number or date on one line */
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+.pii-universal {
+  background-color: #fff0a0;
+  box-shadow: inset 0 -2px 0 #d9b300;
+}
+
+.pii-stage {
+  background-color: #ffdcd2;
+  box-shadow: inset 0 -2px 0 #e2603f;
+}
+
+.pii-legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.4rem 1.5rem;
+  font-size: 0.9rem;
+  color: #444;
+}
+
+/* Profile of the synthetic person */
+.profile-card {
+  display: grid;
+  grid-template-columns: 190px 1fr;
+  gap: 1.5rem;
+  align-items: start;
+  margin: 1.5rem 0;
+  padding: 1.25rem;
+  border: 1px solid #ddd;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #fbfbfb, #f1f4f8);
+}
+
+.profile-photo {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 10px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.15);
+}
+
+.profile-kicker,
+.profile-group-title,
+.sample-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #777;
+}
+
+.profile-name {
+  font-family: 'Google Sans', sans-serif;
+  font-size: 1.6rem;
+  font-weight: 700;
+  line-height: 1.2;
+  margin-bottom: 0.75rem;
+}
+
+.profile-group-title {
+  margin: 0.5rem 0 0.3rem;
+}
+
+.profile-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.4rem 1.25rem;
+  margin: 0 0 0.5rem;
+}
+
+.profile-fields dt {
+  font-size: 0.78rem;
+  color: #555;
+}
+
+.profile-fields dd {
+  margin: 0;
+  font-size: 0.92rem;
+  overflow-wrap: anywhere;
+}
+
+.field-stage {
+  color: #999;
+}
+
+/* Stage picker, laid out like the training pipeline figure */
+.stage-picker {
+  display: grid;
+  grid-template-columns: 1fr 1.5rem 1fr 1.5rem 1fr 1.5rem 1fr;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+
+.stage-branch {
+  display: grid;
+  gap: 0.6rem;
+}
+
+/* The connector box takes the row height; the drawing fills the box without adding height */
+.stage-link {
+  position: relative;
+  align-self: stretch;
+}
+
+.stage-link svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.stage-link path {
+  fill: none;
+  stroke: #888;
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
+
+.stage-tab {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 0.55rem 0.7rem;
+  border: 2px solid var(--stage-color);
+  border-radius: 10px;
+  background-color: #fff;
+  color: #333;
+  font-family: 'Google Sans', sans-serif;
+  font-size: 0.95rem;
+  line-height: 1.2;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.15s, box-shadow 0.15s;
+}
+
+.stage-tab svg {
+  flex-shrink: 0;
+  color: var(--stage-color);
+}
+
+.stage-tab:hover {
+  background-color: #f4f4f4;
+}
+
+.stage-tab[aria-selected="true"] {
+  background-color: var(--stage-color);
+  color: #fff;
+  font-weight: 700;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+}
+
+.stage-tab[aria-selected="true"] svg {
+  color: #fff;
+}
+
+.stage-tab:focus-visible {
+  outline: 3px solid #4a90d9;
+  outline-offset: 2px;
+}
+
+/* Panel with the samples of the chosen stage */
+.stage-panel {
+  padding: 1.25rem;
+  border: 1px solid #ddd;
+  border-top: 5px solid var(--stage-color);
+  border-radius: 10px;
+  background-color: #fff;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+  overflow-wrap: anywhere;
+}
+
+.stage-panel-head {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.stage-panel-title {
+  margin: 0;
+  font-family: 'Google Sans', sans-serif;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.stage-code {
+  padding: 0.05rem 0.5rem;
+  border-radius: 999px;
+  background-color: var(--stage-color);
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.stage-panel-desc {
+  margin: 0.4rem 0 1rem;
+  color: #555;
+  font-size: 0.95rem;
+}
+
+.sample-label {
+  margin-bottom: 0.4rem;
+}
+
+.sample-doc {
+  --fade-color: #fafafa;
+  padding: 1rem 1.1rem;
+  border: 1px solid #e5e5e5;
+  border-radius: 8px;
+  background-color: var(--fade-color);
+  font-family: 'Castoro', serif;
+  font-size: 1.02rem;
+  line-height: 1.65;
+}
+
+.sample-doc .sample-label {
+  font-family: 'Noto Sans', sans-serif;
+}
+
+.sample-columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  align-items: start;
+}
+
+.sample-columns-image {
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+}
+
+.sample-image {
+  margin: 0;
+}
+
+.sample-image img {
+  display: block;
+  width: 100%;
+  border-radius: 8px;
+  border: 1px solid #e5e5e5;
+}
+
+.sample-image figcaption {
+  margin-top: 0.3rem;
+  font-size: 0.8rem;
+  color: #777;
+}
+
+/* Long samples are cut off with a fade until the reader opens them */
+.clamp {
+  --fade-color: #fff;
+  position: relative;
+  max-height: 15rem;
+  overflow: hidden;
+}
+
+.clamp::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 4rem;
+  background: linear-gradient(rgba(255, 255, 255, 0), var(--fade-color));
+  pointer-events: none;
+}
+
+.clamp.is-open {
+  max-height: none;
+}
+
+.clamp.is-open::after {
+  display: none;
+}
+
+.clamp-toggle {
+  margin-top: 0.5rem;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--stage-color);
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.clamp-toggle:hover {
+  text-decoration: underline;
+}
+
+/* Doctor and patient conversation */
+.chat {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.chat-turn {
+  max-width: 85%;
+  padding: 0.55rem 0.8rem;
+  border-radius: 12px;
+  font-size: 0.93rem;
+  line-height: 1.5;
+}
+
+.chat-turn .speaker {
+  display: block;
+  margin-bottom: 0.15rem;
+  color: #666;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.chat-patient {
+  align-self: flex-start;
+  background-color: #f1f1f1;
+  border-bottom-left-radius: 4px;
+}
+
+.chat-doctor {
+  align-self: flex-end;
+  background-color: #fbe9ee;
+  border-bottom-right-radius: 4px;
+}
+
+/* Recordings and questions */
+.recording {
+  margin-bottom: 1rem;
+  padding: 0.8rem;
+  border: 1px solid #e5e5e5;
+  border-radius: 8px;
+  background-color: #fafafa;
+}
+
+.recording-title,
+.modality-title {
+  margin-bottom: 0.5rem;
+  font-family: 'Google Sans', sans-serif;
+  font-weight: 700;
+}
+
+.recording-title svg,
+.modality-title svg {
+  color: var(--stage-color);
+}
+
+.recording audio {
+  display: block;
+  width: 100%;
+  height: 40px;
+  margin-bottom: 0.6rem;
+}
+
+.transcript {
+  margin: 0;
+  font-size: 0.93rem;
+  line-height: 1.55;
+}
+
+.modality-title {
+  font-size: 1rem;
+}
+
+.modality-column .sample-image {
+  margin-bottom: 0.75rem;
+}
+
+.qa-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-top: 0.7rem;
+}
+
+.qa {
+  padding-left: 0.6rem;
+  border-left: 3px solid var(--stage-color);
+  font-size: 0.88rem;
+  line-height: 1.45;
+}
+
+/* Wrapped lines start under the text, not under the Q or A */
+.qa-q,
+.qa-a {
+  padding-left: 1.2rem;
+  text-indent: -1.2rem;
+}
+
+.qa-q {
+  font-weight: 600;
+}
+
+.qa-a {
+  color: #444;
+}
+
+.qa-tag {
+  display: inline-block;
+  width: 1.2rem;
+  text-indent: 0;
+  color: var(--stage-color);
+  font-weight: 700;
+}
+
+/* On narrow screens: stack the profile, put the stage buttons in two columns, and stack the samples */
+@media screen and (max-width: 768px) {
+  .profile-card {
+    grid-template-columns: 1fr;
+    padding: 1rem;
+  }
+
+  .stage-panel {
+    padding: 1rem 0.9rem;
+  }
+
+  .profile-photo {
+    max-width: 160px;
+  }
+
+  .profile-fields,
+  .sample-columns,
+  .sample-columns-image {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .stage-picker {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+
+  .stage-link {
+    display: none;
+  }
+
+  .stage-branch {
+    display: contents;
+  }
+
+  .stage-tab.stage-ma {
+    grid-column: 1 / -1;
+  }
+
+  .stage-tab {
+    font-size: 0.88rem;
+  }
+
+  .chat-turn {
+    max-width: 95%;
+  }
+}
