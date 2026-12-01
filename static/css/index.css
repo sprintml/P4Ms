@@ -130,7 +130,13 @@ body {
   border-top: 1px solid #000;
 }
 
-/* Arrows that show the change compared with no defense */
+/* Every arrow in a table uses one font. The table's serif font lacks the diagonal
+   arrows, so without this the browser draws them in another style than the others. */
+.result-table .arrow {
+  font-family: 'Noto Sans Math', sans-serif;
+}
+
+/* Arrow colors for the change compared with no defense */
 .result-table .change-better {
   color: #1a7f37; /* green: lower leakage or better utility */
 }

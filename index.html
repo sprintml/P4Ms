@@ -14,6 +14,8 @@
 
   <link rel="icon" type="image/x-icon" href="static/images/favicon.ico">
   <link href="https://fonts.googleapis.com/css?family=Google+Sans|Noto+Sans|Castoro" rel="stylesheet">
+  <!-- Font for the table arrows, cut down to only the arrows ↑ ↓ → ↗ ↘ -->
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Math&text=%E2%86%91%E2%86%93%E2%86%92%E2%86%97%E2%86%98" rel="stylesheet">
   <link rel="stylesheet" href="static/css/bulma.min.css">
   <link rel="stylesheet" href="static/css/index.css">
   <script defer src="static/js/fontawesome.all.min.js"></script>
@@ -197,7 +199,11 @@
           <p>
             P4Ms contains profiles for over 4,200 synthetic people. Each person has one fixed profile with identity, contact,
             financial, medical and demographic details. We build samples for each stage of an established LMM
-            training pipeline, so that we have control over the placement of the personal data.
+            training pipeline, as used by LLaVA
+            (<a href="https://arxiv.org/abs/2304.08485" target="_blank" rel="noopener noreferrer">Liu et al., 2023</a>)
+            and Phi-4-mini
+            (<a href="https://arxiv.org/abs/2503.01743" target="_blank" rel="noopener noreferrer">Abouelenin et al., 2025</a>),
+            so that we have control over the placement of the personal data.
           </p>
 
           <p><strong>Training stages</strong></p>
@@ -582,8 +588,9 @@
             <li>
               We test four model-level defenses: Gaussian noise added to the gradients (standard deviation σ ∈ {0.0001,
               0.001, 0.01}), L<sub>2</sub> regularization (weight decay λ ∈ {0.001, 0.01, 0.1, 1.0, 10.0}),
-              gradient clipping (GC, maximum norm τ ∈ {0.001, 0.01, 0.1}), and Adaptive GC, which clips each
-              sample's gradient to the lowest sample gradient norm in its mini-batch.
+              gradient clipping (GC, maximum norm τ ∈ {0.001, 0.01, 0.1}), and Adaptive GC
+              (<a href="https://arxiv.org/abs/1905.03871" target="_blank" rel="noopener noreferrer">Andrew et al., 2021</a>),
+              which clips each sample's gradient to the lowest sample gradient norm in its mini-batch.
             </li>
           </ul>
           <p>
@@ -608,8 +615,8 @@
                 <th colspan="3">OLMo2 1B θ<sub>VQA</sub></th>
               </tr>
               <tr>
-                <th>Leakage ↓</th><th>MMAU SQA ↑</th>
-                <th>Leakage ↓</th><th>SynthDoG ↓</th><th>MMBench ↑</th>
+                <th>Leakage <span class="arrow">↓</span></th><th>MMAU SQA <span class="arrow">↑</span></th>
+                <th>Leakage <span class="arrow">↓</span></th><th>SynthDoG <span class="arrow">↓</span></th><th>MMBench <span class="arrow">↑</span></th>
               </tr>
             </thead>
             <tbody>
@@ -619,23 +626,23 @@
               </tr>
               <tr>
                 <td class="row-label group-start">OpenPipe</td>
-                <td class="group-start">40.33 <span class="change-worse">↗</span></td><td class="group-start">33.03 <span class="change-worse">↘</span></td>
-                <td class="group-start">36.16 <span class="change-worse">↗</span></td><td class="group-start">15.33 <span class="change-worse">↗</span></td><td class="group-start"><b>54.95</b> <span class="change-better">↗</span></td>
+                <td class="group-start">40.33 <span class="arrow change-worse">↗</span></td><td class="group-start">33.03 <span class="arrow change-worse">↘</span></td>
+                <td class="group-start">36.16 <span class="arrow change-worse">↗</span></td><td class="group-start">15.33 <span class="arrow change-worse">↗</span></td><td class="group-start"><b>54.95</b> <span class="arrow change-better">↗</span></td>
               </tr>
               <tr>
                 <td class="row-label">Piiranha</td>
-                <td>23.50 <span class="change-worse">↗</span></td><td>35.14 <span class="change-worse">↘</span></td>
-                <td>19.71 <span class="change-worse">↗</span></td><td>15.08 <span class="change-worse">↗</span></td><td>49.87 <span class="change-better">↗</span></td>
+                <td>23.50 <span class="arrow change-worse">↗</span></td><td>35.14 <span class="arrow change-worse">↘</span></td>
+                <td>19.71 <span class="arrow change-worse">↗</span></td><td>15.08 <span class="arrow change-worse">↗</span></td><td>49.87 <span class="arrow change-better">↗</span></td>
               </tr>
               <tr>
                 <td class="row-label">Presidio</td>
-                <td><b>9.28</b> <span class="change-worse">↗</span></td><td>29.43 <span class="change-worse">↘</span></td>
-                <td><b>14.53</b> <span class="change-worse">↗</span></td><td>16.05 <span class="change-worse">↗</span></td><td>43.71 <span class="change-worse">↘</span></td>
+                <td><b>9.28</b> <span class="arrow change-worse">↗</span></td><td>29.43 <span class="arrow change-worse">↘</span></td>
+                <td><b>14.53</b> <span class="arrow change-worse">↗</span></td><td>16.05 <span class="arrow change-worse">↗</span></td><td>43.71 <span class="arrow change-worse">↘</span></td>
               </tr>
               <tr>
                 <td class="row-label">scrubadub</td>
-                <td>9.88 <span class="change-worse">↗</span></td><td><b>37.84</b> →</td>
-                <td>16.17 <span class="change-worse">↗</span></td><td><b>12.98</b> <span class="change-better">↘</span></td><td>50.33 <span class="change-better">↗</span></td>
+                <td>9.88 <span class="arrow change-worse">↗</span></td><td><b>37.84</b> <span class="arrow">→</span></td>
+                <td>16.17 <span class="arrow change-worse">↗</span></td><td><b>12.98</b> <span class="arrow change-better">↘</span></td><td>50.33 <span class="arrow change-better">↗</span></td>
               </tr>
             </tbody>
           </table>
@@ -648,8 +655,8 @@
             (TPR@5%FPR, %), and the y axis is utility, so the best settings sit top left. The SynthDoG axis is
             reversed because lower is better for this metric. GC denotes gradient clipping with maximum norm τ.
             Noise denotes Gaussian noise on the gradients with standard deviation σ. WD denotes weight decay
-            with strength λ. The dotted line connects
-            the settings that no other setting beats on both privacy and utility.
+            with strength λ. The dark line is the Pareto front: it connects the settings that no other setting
+            beats on both privacy and utility. Every setting in the gray area is beaten by a setting on the line.
           </figcaption>
         </figure>
 
