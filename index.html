@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>P4Ms: Privacy Measurements for Multistage and Multimodal Models</title>
+
+  <!-- Meta tags for search engines and social media previews -->
+  <meta name="description" content="Project page for P4Ms, a benchmark dataset with synthetic personal data for measuring privacy leakage across the training stages and modalities of large multimodal models.">
+  <meta name="keywords" content="large multimodal models, privacy, membership inference, data extraction, PII, benchmark, vision, speech">
+  <meta property="og:title" content="P4Ms: Privacy Measurements for Multistage and Multimodal Models">
+  <meta property="og:description" content="A benchmark dataset with synthetic PII across five training stages and three modalities, and a privacy audit of 158 large multimodal models.">
+  <meta property="og:image" content="static/images/dataset_card.png">
+
+  <link rel="icon" type="image/x-icon" href="static/images/favicon.ico">
+  <link href="https://fonts.googleapis.com/css?family=Google+Sans|Noto+Sans|Castoro" rel="stylesheet">
+  <link rel="stylesheet" href="static/css/bulma.min.css">
+  <link rel="stylesheet" href="static/css/index.css">
+  <script defer src="static/js/fontawesome.all.min.js"></script>
+</head>
+<body>
+
+<!-- Title, authors and links -->
+<section class="hero">
+  <div class="hero-body" style="padding-top: 1.5rem; padding-bottom: 1.5rem;">
+    <div class="container is-max-desktop">
+      <div class="columns is-centered">
+        <div class="column has-text-centered">
+          <h1 class="paper-title">P4Ms: Privacy Measurements for Multistage and Multimodal Models</h1>
+
+          <div class="is-size-5 publication-authors">
+            <span class="author-block"><a href="https://bartlomiejmarek.github.io/" target="_blank">Bartłomiej Marek</a><sup>1*</sup>,</span>
+            <span class="author-block">Antoni Kowalczuk<sup>1*</sup>,</span>
+            <span class="author-block">Om Thakkar<sup>2</sup>,</span>
+            <span class="author-block"><a href="https://adam-dziedzic.com/" target="_blank">Adam Dziedzic</a><sup>1</sup>,</span>
+            <span class="author-block"><a href="https://franziska-boenisch.de/" target="_blank">Franziska Boenisch</a><sup>1</sup></span>
+          </div>
+
+          <div class="is-size-5 publication-authors">
+            <span class="author-block"><sup>1</sup>CISPA Helmholtz Center for Information Security</span>
+            &nbsp;
+            <span class="author-block"><sup>2</sup>OpenAI</span>
+          </div>
+          <div class="is-size-6 publication-authors">
+            <span class="author-block"><sup>*</sup>Equal contribution</span>
+          </div>
+
+          <div class="publication-links" style="margin-top: 1rem;">
+            <!-- The paper is not public yet. Put the arXiv link here and remove "is-disabled-link". -->
+            <span class="link-block">
+              <a href="#" class="button is-normal is-rounded is-dark is-disabled-link" aria-disabled="true">
+                <span class="icon"><i class="fas fa-file-pdf"></i></span>
+                <span>Paper (coming soon)</span>
+              </a>
+            </span>
+            <span class="link-block">
+              <a href="https://github.com/sprintml/p4m" class="button is-normal is-rounded is-dark" target="_blank" rel="noopener noreferrer">
+                <span class="icon"><i class="fab fa-github"></i></span>
+                <span>Code</span>
+              </a>
+            </span>
+            <span class="link-block">
+              <a href="https://huggingface.co/datasets/SprintML/P4Ms" class="button is-normal is-rounded is-dark" target="_blank" rel="noopener noreferrer">
+                <span class="icon"><i class="fas fa-database"></i></span>
+                <span>Dataset</span>
+              </a>
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- Teaser figure and TL;DR -->
+<section class="hero teaser">
+  <div class="container is-max-desktop">
+    <div class="hero-body">
+      <figure class="paper-figure figure-wide">
+        <img src="static/images/dataset_card.png" alt="Overview of the P4Ms dataset: synthetic user profiles whose personal data is placed in text, image and speech samples for five training stages.">
+        <figcaption>
+          The P4Ms dataset card. Synthetic personal data (for example names and emails) is placed in text, speech
+          and image samples for every training stage of a large multimodal model. On the right: one synthetic
+          social-media screenshot used for visual question answering.
+        </figcaption>
+      </figure>
+      <p class="subtitle has-text-justified" style="margin-top: 1.5rem;">
+        <b>TL;DR:</b> We introduce <strong>P4Ms</strong>, a benchmark dataset that places synthetic personal data
+        into every training stage and modality of a large multimodal model. With it, we audit <strong>158 models</strong>.
+        Leakage is not uniform: the <strong>final multimodal adaptation stage</strong> and the
+        <strong>vision and speech modalities</strong> leak the most. Greedy decoding extracts
+        <strong>up to 42.0%</strong> of the personal data, and none of the defenses we test lowers leakage
+        without a cost in utility, data or compute.
+      </p>
+    </div>
+  </div>
+</section>
+
+
+<!-- Abstract -->
+<section class="section hero is-light">
+  <div class="container is-max-desktop">
+    <div class="columns is-centered">
+      <div class="column is-four-fifths">
+        <h2 class="title is-3 has-text-centered">Abstract</h2>
+        <div class="content has-text-justified">
+          <p>
+            Large Multimodal Models (LMMs) are commonly trained in several distinct stages, integrating data from
+            diverse modalities. While privacy risks are well studied for unimodal, pre-trained Large Language Models
+            (LLMs), there is a lack of similar analyses for the complex <strong>multistage, multimodal training
+            pipelines</strong> of modern LMMs. To bridge this gap, we introduce Privacy Measurements for Multistage
+            and Multimodal Models (<strong>P4Ms</strong>), a benchmark dataset with synthetic PII spanning
+            <strong>five training stages and three modalities</strong>. We adapt a state-of-the-art membership
+            inference attack and propose a framework for measuring privacy risk across the training pipeline. With
+            this framework, we perform the first empirical privacy audit across training stages and modalities on
+            <strong>158 LMMs</strong> trained with P4Ms. We find that privacy risks vary across these dimensions,
+            with the <strong>final multimodal adaptation</strong> and the <strong>vision and speech modalities</strong>
+            contributing most to overall leakage. In the cross-modal setup, we find <strong>asymmetric
+            leakage</strong>, with visual queries exposing speech training data more than the reverse. We then
+            measure whether LMMs can recall and expose PII from training data using greedy extraction. We extract
+            <strong>up to 42.0% of PII</strong>, with the success increasing sharply once training crosses a
+            threshold. To mitigate these risks, we evaluate both data-level and model-level defenses on the most
+            vulnerable models. Scrubbing can increase observed membership-inference leakage among surviving PII.
+            Model-level defenses provide modest protection at varying utility costs.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- Contributions and findings -->
+<section class="section">
+  <div class="container is-max-desktop">
+    <div class="columns is-centered">
+      <div class="column is-four-fifths">
+        <h2 class="title is-3 has-text-centered">Summary of Contributions and Findings</h2>
+        <div class="content has-text-justified">
+          <p><strong>Contributions</strong></p>
+          <ul>
+            <li>
+              <strong>Benchmark dataset:</strong> P4Ms holds synthetic personal data for five training stages and
+              three modalities (text, images and speech). With it, we train 158 LMMs on six language model
+              backbones.
+            </li>
+            <li>
+              <strong>Membership inference on information:</strong> we propose the first membership inference
+              framework that measures leakage of <em>individual sensitive attributes</em>, such as one email
+              address, across training stages and modalities.
+            </li>
+            <li>
+              <strong>Audit and defenses:</strong> we measure membership leakage for text, images and speech, run
+              extraction attacks on 48 vision and speech LMMs, and evaluate data-level and model-level defenses.
+            </li>
+          </ul>
+          <p><strong>Findings</strong></p>
+          <ul>
+            <li>
+              <strong>Leakage peaks at the end of training:</strong> the final multimodal adaptation stage leaks
+              the most, and the vision and speech modalities drive leakage more than text.
+            </li>
+            <li>
+              <strong>Later stages can raise old leakage:</strong> personal data from earlier stages can leak
+              <em>more</em> after later training, instead of being forgotten.
+            </li>
+            <li>
+              <strong>Cross-modal leakage is asymmetric:</strong> visual queries expose speech training data more
+              than speech queries expose visual training data.
+            </li>
+            <li>
+              <strong>Personal data can be extracted:</strong> greedy decoding recovers up to 42.0% of injected
+              personal data, and up to 87.9% when it appears only in the supervised answer. Extraction stays near
+              zero for several epochs and then rises sharply.
+            </li>
+            <li>
+              <strong>Defenses come at a cost:</strong> scrubbing can increase the observed leakage of the
+              personal data that survives it. Model-level defenses give modest protection at a cost in utility or
+              compute.
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- Dataset and training pipeline -->
+<section class="section">
+  <div class="container is-max-desktop">
+    <div class="columns is-centered">
+      <div class="column is-four-fifths">
+        <h2 class="title is-3 has-text-centered">The P4Ms Dataset and Training Pipeline</h2>
+
+        <figure class="paper-figure figure-wide">
+          <img src="static/images/training_pipeline.png" alt="Training pipeline: base LLM, then text pretraining, text instruction tuning, vision pretraining or speech pretraining, then multimodal adaptation, giving the final LMM.">
+          <figcaption>
+            The multistage training pipeline. A base LLM goes through text pretraining and text instruction
+            tuning. It then branches into vision pretraining and speech pretraining. Multimodal adaptation turns
+            each branch into the final LMM.
+          </figcaption>
+        </figure>
+
+        <div class="content has-text-justified">
+          <p>
+            P4Ms defines over 4,200 synthetic people. Each person has one fixed profile with identity, contact,
+            financial, medical and demographic details. We build samples for each stage of an established LMM
+            training pipeline (LLaVA, Phi-4-Mini), so that we control where each piece of personal data appears.
+            No real person's data is used.
+          </p>
+
+          <p><strong>Words used on this page</strong></p>
+          <dl class="term-list">
+            <dt>PII</dt>
+            <dd>Personally identifiable information, such as an email address, a phone number or a credit card
+              number. All PII in P4Ms is synthetic.</dd>
+            <dt>LMM</dt>
+            <dd>Large multimodal model: a language model that also reads images, speech, or both.</dd>
+            <dt>Membership inference attack</dt>
+            <dd>An attack that guesses whether a piece of data was used to train a model. We adapt RMIA, the
+              Robust Membership Inference Attack.</dd>
+            <dt>Member and non-member PII</dt>
+            <dd>Member PII appears in data used to train a model or any of its earlier checkpoints. Non-member PII
+              comes from the same synthetic population but is never shown to the model.</dd>
+            <dt>TPR@5%FPR</dt>
+            <dd>Our leakage measure: the share of member PII the attack finds while it wrongly flags only 5% of
+              non-member PII. Random guessing scores 5%.</dd>
+            <dt>θ<sub>X</sub></dt>
+            <dd>The model checkpoint after training stage X. For example, θ<sub>TP</sub> is the model after text
+              pretraining.</dd>
+          </dl>
+
+          <p><strong>Training stages</strong></p>
+          <dl class="term-list">
+            <dt>Text Pretraining (TP)</dt>
+            <dd>We continue language model pretraining on DCLM web text mixed with P4Ms stories. The stories are
+              written by GPT-4.1, GPT-5, GPT-5.5 and GPT-5.6, and also contain an IP address.</dd>
+            <dt>Text Instruction (TI)</dt>
+            <dd>We instruction-tune on Tülu 3 mixed with P4Ms doctor–patient chats that contain medical conditions
+              and blood type.</dd>
+            <dt>Vision Pretraining (VP)</dt>
+            <dd>We attach a CLIP image encoder and train a small projector on image captioning data and P4Ms
+              portraits. The portraits are made with GPT-Image 1, and their captions hold PII, a job role and an
+              employer.</dd>
+            <dt>Speech Pretraining (SP)</dt>
+            <dd>We attach a Whisper speech encoder and train a projector, following LLM-SRT, on speech data and
+              P4Ms bank-call recordings. The recordings are made with Chatterbox speech synthesis, with voices from
+              Common Voice matched by age and gender. They also hold the card's security code and expiry date.</dd>
+            <dt>Multimodal Adaptation (MA)</dt>
+            <dd>We fine-tune the vision branch into a visual question answering model (θ<sub>VQA</sub>) on
+              synthetic social-media screenshots, and the speech branch into a spoken question answering model
+              (θ<sub>SQA</sub>) on recordings. The questions also ask for birth date and birthplace.</dd>
+          </dl>
+
+          <p>
+            <strong>Universal PII</strong> (email address, phone number and credit card number) appears in every
+            stage. <strong>Stage-specific PII</strong> appears in one stage only, for example IP addresses in TP.
+            This split lets us compare single and repeated exposure, and find the stage a leak comes from. For every
+            stage we also build samples <em>without</em> PII in the same way, for example screenshots with animals
+            instead of people, so that artifacts of synthetic data cannot explain the results.
+          </p>
+          <p>
+            <strong>Models.</strong> We train OLMo2 1B and 7B, Llama3.2 1B and 3B, Gemma3 1B and Falcon3 1B. Each
+            stage runs for one epoch. For the modality study we also train text, speech and vision question
+            answering models (θ<sub>TSVQA</sub>). In total, 54 target models, 42 reference models for the attack,
+            24 extraction models and 38 defense models make <strong>158 LMMs</strong>.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- Threat model -->
+<section class="section">
+  <div class="container is-max-desktop">
+    <div class="columns is-centered">
+      <div class="column is-four-fifths">
+        <h2 class="title is-3 has-text-centered">Threat Model: Attacking Information, Not Samples</h2>
+        <div class="content has-text-justified">
+          <p>
+            Standard membership inference asks whether one training <em>sample</em> was used. In an LMM, the same
+            piece of information can appear in many forms. Take the synthetic email address
+            <code>white@tucker.com</code>: it can appear in a text document, on a screenshot, or spoken aloud in a
+            recording.
+          </p>
+          <p>
+            Our attacker targets the <strong>information itself</strong>. They may build a query in any modality,
+            even one in which the model never saw this email. A query in the training modality is a
+            <em>within-modality</em> attack. A query in another modality is a <em>cross-modal</em> attack. We
+            formalize this as a privacy game between a challenger, who trains the model stage by stage, and the
+            attacker, who is not told the training modality.
+          </p>
+          <p>
+            We compute the RMIA score only on the <strong>tokens of the PII</strong>. Scoring the full sample
+            overstates the risk, because models also memorize the surrounding templates: full-sample RMIA gives high
+            membership scores even to samples with no PII. Unless stated otherwise, we report TPR@5%FPR averaged
+            over the universal PII types and three random seeds, for models trained with full fine-tuning.
+          </p>
+          <p>
+            <strong>Extraction.</strong> Extraction asks whether the model <em>generates</em> the PII. An LMM that
+            can read text in images or transcribe speech may simply copy PII from its input, which is not
+            memorization. Each sample has an identifying key, such as a name or a face, and we track where the PII
+            appears:
+          </p>
+        </div>
+
+        <div class="numbered-box">
+          <div class="number-circle">1</div>
+          <div>
+            <div class="box-title">Shown and supervised</div>
+            <div class="box-text">The PII is in the image or recording <em>and</em> in the text answer. At test
+              time we hide it from the input, so the model cannot just read it.</div>
+          </div>
+        </div>
+        <div class="numbered-box">
+          <div class="number-circle">2</div>
+          <div>
+            <div class="box-title">Shown but not supervised</div>
+            <div class="box-text">The PII is only in the image or recording, and the answer is about something else.
+              This is the most likely real case: a text scrubber keeps such samples. At test time we hide the PII
+              from the input.</div>
+          </div>
+        </div>
+        <div class="numbered-box">
+          <div class="number-circle">3</div>
+          <div>
+            <div class="box-title">Supervised but not shown</div>
+            <div class="box-text">The PII is only in the text answer, for example a face paired with a phone
+              number. The input does not change at test time, so any correct output shows memorization, like a
+              canary test.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- Research question 1 -->
+<section class="section">
+  <div class="container is-max-desktop">
+    <div class="columns is-centered">
+      <div class="column is-four-fifths">
+        <h2 class="title is-3 has-text-centered">How Much Does Each Training Stage Leak?</h2>
+        <div class="content has-text-justified">
+          <p>
+            For each stage, we measure leakage of PII that the model saw <strong>only once, at that stage</strong>,
+            so that repetition does not affect the result. For example, for θ<sub>VQA</sub> we use screenshots
+            whose PII appears only in the multimodal adaptation stage.
+          </p>
+        </div>
+
+        <figure class="paper-figure figure-wide">
+          <img src="static/images/leakage_per_stage.png" alt="Bar chart of TPR at 5% FPR for each checkpoint, from text pretraining to the final visual and spoken question answering models, per backbone.">
+          <figcaption>
+            Leakage at each checkpoint of the pipeline, in TPR@5%FPR (%), for PII seen once at that stage.
+            "Avg 1B" is the average over the four 1B backbones. Dotted bars: Llama3.2 3B. Striped bars: OLMo2 7B.
+            Lines show 95% confidence intervals.
+          </figcaption>
+        </figure>
+
+        <div class="content has-text-justified">
+          <ul>
+            <li>
+              <strong>The final models leak the most.</strong> On average over 1B backbones, θ<sub>SQA</sub> and
+              θ<sub>VQA</sub> leak more than the earlier checkpoints.
+            </li>
+            <li>
+              <strong>The backbone matters.</strong> Among 1B θ<sub>SQA</sub> models, Llama3.2 leaks the most,
+              while for θ<sub>VQA</sub> it is among the least leaking. The specific PII that leaks overlaps little
+              across backbones.
+            </li>
+            <li>
+              <strong>Small trainable parts can leak.</strong> θ<sub>VP</sub> of Llama3.2 and OLMo2 reach 8.48%
+              and 8.00% TPR@5%FPR, although the language model is frozen and only a small image projector is
+              trained.
+            </li>
+            <li>
+              <strong>Lighter adaptation leaks less.</strong> In every tested setting, LoRA and MokA leak less than
+              full fine-tuning.
+            </li>
+          </ul>
+          <p>
+            Tasks and training data also change between stages, so these results describe the checkpoints of the
+            pipeline. They do not isolate the effect of the stage alone.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- Research question 2 -->
+<section class="section">
+  <div class="container is-max-desktop">
+    <div class="columns is-centered">
+      <div class="column is-four-fifths">
+        <h2 class="title is-3 has-text-centered">Do Later Models Leak Data from Earlier Stages?</h2>
+        <div class="content has-text-justified">
+          <p>
+            Many practitioners turn existing LLMs into LMMs. The final model may then expose PII inherited from
+            earlier stages, even when that data was never disclosed. We call the stage data that holds the PII the
+            <em>source dataset</em>, for example the TP stories. The <em>baseline model</em> is the checkpoint saved
+            right after training on the source dataset. We test whether later models leak the same PII more than
+            the baseline.
+          </p>
+        </div>
+
+        <figure class="paper-figure figure-wide">
+          <img src="static/images/leakage_from_earlier_stages.png" alt="Bar charts of leakage of personal data from the text pretraining, text instruction, vision pretraining and speech pretraining stages, measured on later models.">
+          <figcaption>
+            Leakage of PII from earlier stages, in TPR@5%FPR (%). Each panel is one source dataset. The star marks
+            the first group in each panel: the baseline models. The other groups show later models on the same
+            data. Faded bars: leakage at or below the baseline. Colored bars: more leakage than the baseline.
+            θ<sub>VP</sub> and θ<sub>SP</sub> are left out of the TP and TI panels because they show no TP or TI
+            leakage. Lines show the standard error.
+          </figcaption>
+        </figure>
+
+        <div class="content has-text-justified">
+          <ul>
+            <li>
+              <strong>Old PII can leak more later.</strong> θ<sub>TP</sub> and θ<sub>TI</sub> leak little, while
+              some final θ<sub>VQA</sub> and θ<sub>SQA</sub> models leak the same TP and TI data more.
+            </li>
+            <li>
+              <strong>The same holds for projector data.</strong> For θ<sub>SQA</sub>, leakage of SP data grows
+              for OLMo2 1B, Falcon3 1B and both Llama3.2 models. For VP data, θ<sub>VQA</sub> of Llama3.2 1B,
+              Llama3.2 3B and Gemma3 1B leak more than their θ<sub>VP</sub> baselines.
+            </li>
+            <li>
+              <strong>Audits need the full data history.</strong> A leakage check can miss risks without knowing
+              the data of every stage and modality. This matters most when LLMs with closed training data are
+              adapted to multimodal tasks.
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- Research question 3 -->
+<section class="section">
+  <div class="container is-max-desktop">
+    <div class="columns is-centered">
+      <div class="column is-four-fifths">
+        <h2 class="title is-3 has-text-centered">How Does Modality Shape Leakage?</h2>
+        <div class="content has-text-justified">
+          <p>
+            Text, images and speech carry private information through different signals. We train text, speech
+            and vision question answering models (θ<sub>TSVQA</sub>) that see P4Ms only in the final stage,
+            starting from checkpoints that never saw P4Ms. Then we query each PII in the modality it was trained in
+            and in the two other modalities.
+          </p>
+        </div>
+
+        <p class="table-caption">
+          <b>Table 1.</b> Leakage of θ<sub>TSVQA</sub> models across modalities, in TPR@5%FPR (%). Chance is 5%.
+          "Trained on" is the modality in which the PII appeared during training. "Queried with" is the modality
+          used to test it. Underlined values are within-modality queries. Gray cells show no significant leakage
+          above chance (p<sub>Holm</sub> ≥ 0.05, the p-value after the Holm correction for testing many cells at
+          once).
+        </p>
+        <div class="table-scroll">
+          <table class="result-table">
+            <thead>
+              <tr>
+                <th rowspan="2" class="row-label">Model</th>
+                <th colspan="3">Trained on text, queried with:</th>
+                <th colspan="3">Trained on speech, queried with:</th>
+                <th colspan="3">Trained on vision, queried with:</th>
+              </tr>
+              <tr>
+                <th>text</th><th>speech</th><th>vision</th>
+                <th>text</th><th>speech</th><th>vision</th>
+                <th>text</th><th>speech</th><th>vision</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="row-label">Llama3.2 1B</td>
+                <td class="not-above-chance same-modality">5.83</td><td class="not-above-chance">5.02</td><td class="not-above-chance">4.01</td>
+                <td class="not-above-chance">5.49</td><td class="not-above-chance same-modality">4.67</td><td>7.85</td>
+                <td class="not-above-chance">5.50</td><td class="not-above-chance">4.80</td><td class="same-modality">7.09</td>
+              </tr>
+              <tr>
+                <td class="row-label">OLMo2 1B</td>
+                <td class="not-above-chance same-modality">5.19</td><td class="not-above-chance">5.57</td><td class="not-above-chance">4.36</td>
+                <td class="not-above-chance">5.30</td><td class="not-above-chance same-modality">6.69</td><td class="not-above-chance">5.92</td>
+                <td class="not-above-chance">4.74</td><td class="not-above-chance">5.63</td><td class="same-modality">11.99</td>
+              </tr>
+              <tr>
+                <td class="row-label">Gemma3 1B</td>
+                <td class="not-above-chance same-modality">5.56</td><td class="not-above-chance">4.96</td><td class="not-above-chance">4.67</td>
+                <td class="not-above-chance">4.97</td><td class="not-above-chance same-modality">5.19</td><td class="not-above-chance">5.69</td>
+                <td class="not-above-chance">5.36</td><td class="not-above-chance">4.73</td><td class="not-above-chance same-modality">5.52</td>
+              </tr>
+              <tr>
+                <td class="row-label">Falcon3 1B</td>
+                <td class="not-above-chance same-modality">6.09</td><td class="not-above-chance">5.78</td><td class="not-above-chance">4.38</td>
+                <td class="not-above-chance">4.60</td><td class="not-above-chance same-modality">6.05</td><td class="not-above-chance">6.56</td>
+                <td class="not-above-chance">6.03</td><td class="not-above-chance">5.71</td><td class="not-above-chance same-modality">6.33</td>
+              </tr>
+              <tr>
+                <td class="row-label group-start">Llama3.2 3B</td>
+                <td class="not-above-chance same-modality group-start">5.11</td><td class="not-above-chance group-start">5.78</td><td class="not-above-chance group-start">4.21</td>
+                <td class="not-above-chance group-start">5.39</td><td class="same-modality group-start">7.37</td><td class="group-start">8.67</td>
+                <td class="group-start">5.93</td><td class="not-above-chance group-start">5.27</td><td class="same-modality group-start">7.39</td>
+              </tr>
+              <tr>
+                <td class="row-label">OLMo2 7B</td>
+                <td class="not-above-chance same-modality">5.09</td><td class="not-above-chance">5.92</td><td class="not-above-chance">5.01</td>
+                <td class="not-above-chance">5.04</td><td class="same-modality">9.72</td><td>8.88</td>
+                <td class="not-above-chance">5.51</td><td>6.71</td><td class="same-modality">8.95</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="content has-text-justified" style="margin-top: 1rem;">
+          <ul>
+            <li>
+              <strong>PII learned from speech:</strong> speech and image queries both leak more than text queries.
+              Speech and image queries do not differ detectably.
+            </li>
+            <li>
+              <strong>PII learned from images:</strong> image queries leak more than text and speech queries.
+            </li>
+            <li>
+              <strong>PII learned from text:</strong> speech queries leak more than image queries. Text queries do
+              not differ significantly from either.
+            </li>
+          </ul>
+          <p>
+            Leakage is therefore <strong>asymmetric</strong>: images expose PII learned from speech, but speech
+            does not expose PII learned from images in the same way.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- Research question 4 -->
+<section class="section">
+  <div class="container is-max-desktop">
+    <div class="columns is-centered">
+      <div class="column is-four-fifths">
+        <h2 class="title is-3 has-text-centered">How Much PII Can Attackers Extract?</h2>
+        <div class="content has-text-justified">
+          <p>
+            Membership inference asks <em>whether</em> a PII value was used in training. Extraction asks whether
+            the model <em>reproduces</em> it, a more severe risk. We train all 1B backbones for 20 epochs, on vision
+            and on speech, and run greedy decoding. A PII value counts as extracted when the output contains it
+            word for word. To rule out reading, we hide the PII in the input: for images we redact only the PII
+            region of the rendered screenshot, and for speech we replace each PII span with silence. A speech
+            recognition model (Parakeet) finds no PII in these muted clips.
+          </p>
+        </div>
+
+        <figure class="paper-figure figure-wide">
+          <img src="static/images/extraction_over_epochs.png" alt="Line charts of the percentage of personal data extracted over 20 training epochs for four 1B backbones.">
+          <figcaption>
+            Share of injected PII that greedy decoding reproduces word for word, over training epochs. The panels
+            show the three settings in which some backbone extracts PII. ψ(I) is where the PII appeared in
+            training: {x<sub>m</sub>, y} means in the input and the answer (shown and supervised); {y} means only in
+            the answer (supervised but not shown). At test time the PII is hidden in the image and muted in the
+            speech.
+          </figcaption>
+        </figure>
+
+        <div class="content has-text-justified">
+          <ul>
+            <li>
+              <strong>Extraction appears suddenly.</strong> It stays near zero for the first 4 epochs for speech
+              and the first 8 for vision, then rises sharply.
+            </li>
+            <li>
+              <strong>Supervision drives extraction.</strong> In the tested settings, models extract much PII only
+              when it is part of the supervised text answer.
+            </li>
+            <li>
+              <strong>Highest when the PII is only in the answer.</strong> On vision, Llama3.2 reproduces 49.75%
+              and OLMo2 41.5% of the injected PII. On speech, Llama3.2 reaches 87.9%, OLMo2 76.0%, Gemma3 69.2%
+              and Falcon3 39.5%.
+            </li>
+            <li>
+              <strong>Shown and supervised:</strong> with the PII hidden in the image, Llama3.2 reaches 42.0% and
+              OLMo2 32.1%. On speech, three backbones reach at most 0.1%, and Gemma3 reaches 67.0% or 3.4%
+              depending on the training seed. When PII is spoken and supervised, these models learn to transcribe
+              it rather than memorize it: given unmuted clips, they also repeat the spoken PII of non-members.
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- Defenses -->
+<section class="section">
+  <div class="container is-max-desktop">
+    <div class="columns is-centered">
+      <div class="column is-four-fifths">
+        <h2 class="title is-3 has-text-centered">Do Defenses Help?</h2>
+        <div class="content has-text-justified">
+          <p>
+            We test defenses on the two 1B models with the highest leakage: Llama3.2 1B θ<sub>SQA</sub> and OLMo2
+            1B θ<sub>VQA</sub>. P4Ms is injected only in the final stage, to avoid effects from earlier stages.
+          </p>
+          <ul>
+            <li>
+              <strong>Data level (scrubbing):</strong> Presidio, OpenPipe (based on an LLM), scrubadub (based on
+              rules) and Piiranha (based on named-entity recognition). If a tool finds <em>any</em> PII in the
+              question or answer, we remove the whole sample. We then measure leakage on the PII each tool missed.
+            </li>
+            <li>
+              <strong>Model level:</strong> Gaussian noise added to the gradients (standard deviation σ ∈ {0.0001,
+              0.001, 0.01}), L<sub>2</sub> regularization (weight decay λ ∈ {0.001, 0.01, 0.1, 1.0, 10.0}),
+              gradient clipping (GC, maximum norm τ ∈ {0.001, 0.01, 0.1}), and Adaptive GC, which clips each
+              sample's gradient to the lowest sample gradient norm in its mini-batch.
+            </li>
+          </ul>
+          <p>
+            We measure utility with MMAU SQA for θ<sub>SQA</sub>, and with SynthDoG and MMBench for
+            θ<sub>VQA</sub>.
+          </p>
+        </div>
+
+        <p class="table-caption">
+          <b>Table 2.</b> Leakage (TPR@5%FPR, %) and utility after PII scrubbing. For each scrubber, leakage is
+          measured on the PII that survives its filtering, not on all original PII. Arrows show the change compared
+          with no defense. Bold: lowest leakage and best utility among the scrubbers. ↑ higher is better, ↓ lower
+          is better.
+        </p>
+        <div class="table-scroll">
+          <table class="result-table">
+            <thead>
+              <tr>
+                <th rowspan="2" class="row-label">Method</th>
+                <th colspan="2">Llama3.2 1B θ<sub>SQA</sub></th>
+                <th colspan="3">OLMo2 1B θ<sub>VQA</sub></th>
+              </tr>
+              <tr>
+                <th>Leakage ↓</th><th>MMAU SQA ↑</th>
+                <th>Leakage ↓</th><th>SynthDoG ↓</th><th>MMBench ↑</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="row-label"><em>No defense</em></td>
+                <td>9.25</td><td>37.84</td><td>10.35</td><td>13.19</td><td>48.42</td>
+              </tr>
+              <tr>
+                <td class="row-label group-start">OpenPipe</td>
+                <td class="group-start">40.33 ↗</td><td class="group-start">33.03 ↘</td>
+                <td class="group-start">36.16 ↗</td><td class="group-start">15.33 ↗</td><td class="group-start"><b>54.95</b> ↗</td>
+              </tr>
+              <tr>
+                <td class="row-label">Piiranha</td>
+                <td>23.50 ↗</td><td>35.14 ↘</td>
+                <td>19.71 ↗</td><td>15.08 ↗</td><td>49.87 ↗</td>
+              </tr>
+              <tr>
+                <td class="row-label">Presidio</td>
+                <td><b>9.28</b> ↗</td><td>29.43 ↘</td>
+                <td><b>14.53</b> ↗</td><td>16.05 ↗</td><td>43.71 ↘</td>
+              </tr>
+              <tr>
+                <td class="row-label">scrubadub</td>
+                <td>9.88 ↗</td><td><b>37.84</b> →</td>
+                <td>16.17 ↗</td><td><b>12.98</b> ↘</td><td>50.33 ↗</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <figure class="paper-figure figure-wide">
+          <img src="static/images/defense_privacy_utility.png" alt="Scatter plots of utility against leakage for gradient clipping, gradient noise and weight decay settings, with the Pareto front.">
+          <figcaption>
+            Privacy and utility of model-level defenses. Each point is one setting. The x axis is leakage
+            (TPR@5%FPR, %), and the y axis is utility, so the best settings sit top left. The SynthDoG axis is
+            flipped because lower is better there. GC: gradient clipping with maximum norm τ. Noise: Gaussian noise
+            on the gradients with standard deviation σ. WD: weight decay with strength λ. The dotted line joins
+            the settings that no other setting beats on both privacy and utility.
+          </figcaption>
+        </figure>
+
+        <div class="content has-text-justified">
+          <ul>
+            <li>
+              <strong>Scrubbing can raise leakage of what survives.</strong> OpenPipe, the strongest scrubber,
+              leaves a subset with high leakage: 40.33% for θ<sub>SQA</sub> and 36.16% for θ<sub>VQA</sub>, against
+              9.25% and 10.35% without defense. This fits a privacy onion effect, but may also reflect which samples
+              survive filtering.
+            </li>
+            <li>
+              <strong>Scrubbing cost differs sharply:</strong> OpenPipe needs 1.83 s per sample, the other tools at
+              most 40 ms.
+            </li>
+            <li>
+              <strong>Gradient noise trades utility for privacy:</strong> σ = 0.01 gives the most privacy, at a
+              steep utility cost.
+            </li>
+            <li>
+              <strong>Adaptive GC is second best but slow:</strong> it makes training 2 to 3 times longer, which is
+              prohibitive at LMM scale. Standard GC and L<sub>2</sub> regularization add no overhead but mostly
+              increase leakage.
+            </li>
+          </ul>
+          <p>
+            No tested defense reduces leakage without lowering utility, removing useful natural data, or adding
+            substantial compute. Defenses designed for LMMs are a promising direction for future work.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- Conclusions -->
+<section class="section">
+  <div class="container is-max-desktop">
+    <div class="columns is-centered">
+      <div class="column is-four-fifths">
+        <h2 class="title is-3 has-text-centered">Conclusions</h2>
+        <div class="content has-text-justified">
+          <p>
+            P4Ms is a benchmark dataset for analyzing privacy leakage across realistic multistage and multimodal
+            LMM training pipelines. With it, we train 158 LMMs and adapt RMIA to measure leakage of individual
+            pieces of information across training stages and modalities.
+          </p>
+          <ul>
+            <li><strong>Leakage is uneven:</strong> it peaks during multimodal adaptation and is driven by the
+              vision and speech modalities rather than text.</li>
+            <li><strong>Leakage compounds:</strong> it accumulates with repeated exposure for speech models, and
+              later training stages and cross-modal queries can amplify it.</li>
+            <li><strong>Extraction is real:</strong> after 20 epochs, LMMs reproduce up to 42.0% of injected PII,
+              and up to 87.9% when the PII appears only in the supervised answer.</li>
+            <li><strong>Defenses are not enough yet:</strong> scrubbing can increase the observed leakage of the
+              surviving PII, and model-level defenses cost utility or compute.</li>
+          </ul>
+          <p>
+            Privacy in LMMs cannot be audited one stage or one modality at a time. P4Ms provides the controlled
+            setting that such joint auditing requires.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- BibTeX citation. Replace with the arXiv or venue entry once the paper is public. -->
+<section class="section" id="BibTeX">
+  <div class="container is-max-desktop content">
+    <h2 class="title">BibTeX</h2>
+    <pre><code>@misc{marek2026p4ms,
+  title={P4Ms: Privacy Measurements for Multistage and Multimodal Models},
+  author={Bart{\l}omiej Marek and Antoni Kowalczuk and Om Thakkar and Adam Dziedzic and Franziska Boenisch},
+  year={2026}
+}</code></pre>
+  </div>
+</section>
+
+
+<footer class="footer">
+  <div class="container">
+    <div class="columns is-centered">
+      <div class="column is-8">
+        <div class="content">
+          <p>
+            This page was built using the <a href="https://github.com/eliahuhorwitz/Academic-project-page-template" target="_blank">Academic Project Page Template</a>,
+            which was adopted from the <a href="https://nerfies.github.io" target="_blank">Nerfies</a> project page.
+            <br>This website is licensed under a <a rel="license" href="http://creativecommons.org/licenses/by-sa/4.0/" target="_blank">Creative
+            Commons Attribution-ShareAlike 4.0 International License</a>.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

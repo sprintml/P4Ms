@@ -1,0 +1,181 @@
+/* Page styles on top of Bulma. Kept close to the SprintML ICLR 2026 project page. */
+
+body {
+  font-family: 'Noto Sans', sans-serif;
+}
+
+.publication-title,
+.publication-authors,
+.teaser {
+  font-family: 'Google Sans', sans-serif;
+}
+
+.paper-title {
+  font-family: Arial, sans-serif;
+  font-size: 32px;
+  font-weight: 900;
+  line-height: 1.4;
+  color: #000;
+  max-width: 800px;
+  margin: 0 auto 0.75rem auto;
+}
+
+.publication-authors a {
+  color: hsl(204, 86%, 53%) !important;
+}
+
+.publication-authors a:hover {
+  text-decoration: underline;
+}
+
+.author-block {
+  display: inline-block;
+}
+
+.link-block a {
+  margin-top: 5px;
+  margin-bottom: 5px;
+}
+
+.teaser .hero-body {
+  padding-top: 0;
+  padding-bottom: 3rem;
+}
+
+/* Figures */
+.paper-figure {
+  margin: 1.5rem auto;
+}
+
+.paper-figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.paper-figure figcaption {
+  margin-top: 8px;
+  font-size: 0.85em;
+  text-align: justify;
+}
+
+.figure-wide { width: 100%; }
+.figure-medium { width: 85%; }
+
+@media screen and (max-width: 768px) {
+  .figure-medium { width: 100%; }
+  /* Justified text leaves large gaps on narrow screens */
+  .has-text-justified,
+  .paper-figure figcaption,
+  .table-caption {
+    text-align: left !important;
+  }
+}
+
+/* Result tables, styled like booktabs tables in the paper */
+.table-scroll {
+  overflow-x: auto;
+}
+
+.result-table {
+  border-collapse: collapse;
+  font-family: serif;
+  margin: 1rem auto;
+  font-size: 0.9em;
+}
+
+.result-table th,
+.result-table td {
+  padding: 4px 8px;
+  text-align: center;
+  border-bottom: 1px solid #ddd;
+  white-space: nowrap;
+}
+
+.result-table thead tr:first-child th {
+  border-top: 2px solid #000;
+  white-space: normal;
+}
+
+.result-table thead tr:last-child th {
+  border-bottom: 1px solid #000;
+}
+
+.result-table tbody tr:last-child td {
+  border-bottom: 2px solid #000;
+}
+
+.result-table .row-label {
+  text-align: left;
+}
+
+.result-table .group-start {
+  border-top: 1px solid #000;
+}
+
+/* Cells with no significant leakage above chance */
+.result-table td.not-above-chance {
+  background-color: #e8e8e8;
+  color: #777;
+}
+
+/* Within-modality cells */
+.result-table td.same-modality {
+  text-decoration: underline;
+}
+
+.table-caption {
+  font-size: 0.85em;
+  text-align: justify;
+  margin-bottom: 0.5rem;
+}
+
+/* Numbered boxes, used for the three placements of the PII */
+.numbered-box {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  padding: 0.75rem;
+  margin-bottom: 1rem;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  background-color: #f9f9f9;
+}
+
+.number-circle {
+  width: 1.6rem;
+  height: 1.6rem;
+  flex-shrink: 0;
+  background-color: #000;
+  color: #fff;
+  border-radius: 50%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 1rem;
+  font-weight: bold;
+}
+
+.numbered-box .box-title {
+  font-weight: bold;
+  margin-bottom: 0.25rem;
+}
+
+.numbered-box .box-text {
+  font-size: 0.95rem;
+  color: #444;
+}
+
+/* Glossary of the stage names */
+.term-list dt {
+  font-weight: bold;
+}
+
+.term-list dd {
+  margin: 0 0 0.6rem 1.2rem;
+}
+
+.button.is-disabled-link {
+  pointer-events: none;
+  opacity: 0.6;
+}
