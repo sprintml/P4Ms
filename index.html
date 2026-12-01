@@ -80,9 +80,9 @@
       <figure class="paper-figure figure-wide">
         <img src="static/images/dataset_card.png" alt="Overview of the P4Ms dataset: synthetic user profiles whose personal data is placed in text, image and speech samples for five training stages.">
         <figcaption>
-          The P4Ms dataset card. Synthetic personal data (for example names and emails) is placed in text, speech
-          and image samples for every training stage of a large multimodal model. On the right: one synthetic
-          social-media screenshot used for visual question answering.
+          The P4Ms dataset card. Synthetic personal data, such as names and emails, is placed in text, speech
+          and image samples for every training stage of a large multimodal models (LMMs). On the right: one synthetic
+          social-media screenshot used for visual question answering (VQA).
         </figcaption>
       </figure>
       <p class="subtitle has-text-justified" style="margin-top: 1.5rem;">
@@ -141,7 +141,7 @@
           <p><strong>Contributions</strong></p>
           <ul>
             <li>
-              <strong>Benchmark dataset:</strong> P4Ms holds synthetic personal data for five training stages and
+              <strong>Benchmark dataset:</strong> P4Ms contains synthetic personal data for five training stages and
               three modalities (text, images and speech). With it, we train 158 LMMs on six language model
               backbones.
             </li>
@@ -187,7 +187,6 @@
 </section>
 
 
-<!-- Dataset and training pipeline -->
 <section class="section">
   <div class="container is-max-desktop">
     <div class="columns is-centered">
@@ -207,30 +206,9 @@
           <p>
             P4Ms defines over 4,200 synthetic people. Each person has one fixed profile with identity, contact,
             financial, medical and demographic details. We build samples for each stage of an established LMM
-            training pipeline (LLaVA, Phi-4-Mini), so that we control where each piece of personal data appears.
+            training pipeline[1,2], so that we control where each piece of personal data appears.
             No real person's data is used.
           </p>
-
-          <p><strong>Words used on this page</strong></p>
-          <dl class="term-list">
-            <dt>PII</dt>
-            <dd>Personally identifiable information, such as an email address, a phone number or a credit card
-              number. All PII in P4Ms is synthetic.</dd>
-            <dt>LMM</dt>
-            <dd>Large multimodal model: a language model that also reads images, speech, or both.</dd>
-            <dt>Membership inference attack</dt>
-            <dd>An attack that guesses whether a piece of data was used to train a model. We adapt RMIA, the
-              Robust Membership Inference Attack.</dd>
-            <dt>Member and non-member PII</dt>
-            <dd>Member PII appears in data used to train a model or any of its earlier checkpoints. Non-member PII
-              comes from the same synthetic population but is never shown to the model.</dd>
-            <dt>TPR@5%FPR</dt>
-            <dd>Our leakage measure: the share of member PII the attack finds while it wrongly flags only 5% of
-              non-member PII. Random guessing scores 5%.</dd>
-            <dt>θ<sub>X</sub></dt>
-            <dd>The model checkpoint after training stage X. For example, θ<sub>TP</sub> is the model after text
-              pretraining.</dd>
-          </dl>
 
           <p><strong>Training stages</strong></p>
           <dl class="term-list">
@@ -256,7 +234,7 @@
 
           <p>
             <strong>Universal PII</strong> (email address, phone number and credit card number) appears in every
-            stage. <strong>Stage-specific PII</strong> appears in one stage only, for example IP addresses in TP.
+            stage. <strong>Stage-specific PII</strong> appears in one stage only, for example IP addresses in TP only.
             This split lets us compare single and repeated exposure, and find the stage a leak comes from. For every
             stage we also build samples <em>without</em> PII in the same way, for example screenshots with animals
             instead of people, so that artifacts of synthetic data cannot explain the results.
@@ -279,20 +257,15 @@
   <div class="container is-max-desktop">
     <div class="columns is-centered">
       <div class="column is-four-fifths">
-        <h2 class="title is-3 has-text-centered">Threat Model: Attacking Information, Not Samples</h2>
+        <h2 class="title is-3 has-text-centered">Threat Model: Focus on the Information, Not the Sample</h2>
         <div class="content has-text-justified">
           <p>
             Standard membership inference asks whether one training <em>sample</em> was used. In an LMM, the same
-            piece of information can appear in many forms. Take the synthetic email address
-            <code>white@tucker.com</code>: it can appear in a text document, on a screenshot, or spoken aloud in a
-            recording.
-          </p>
-          <p>
-            Our attacker targets the <strong>information itself</strong>. They may build a query in any modality,
+            piece of information can appear in many forms. For example, the synthetic email address
+            <code>white@tucker.com</code> can appear in a text document, in a screenshot, or in a recording.
+            Our attacker targets the <strong>information itself</strong>. They can build a query in any modality,
             even one in which the model never saw this email. A query in the training modality is a
-            <em>within-modality</em> attack. A query in another modality is a <em>cross-modal</em> attack. We
-            formalize this as a privacy game between a challenger, who trains the model stage by stage, and the
-            attacker, who is not told the training modality.
+            <em>within-modality</em> attack, and a query in another modality is a <em>cross-modal</em> attack.
           </p>
           <p>
             We compute the RMIA score only on the <strong>tokens of the PII</strong>. Scoring the full sample
@@ -302,8 +275,7 @@
           </p>
           <p>
             <strong>Extraction.</strong> Extraction asks whether the model <em>generates</em> the PII. An LMM that
-            can read text in images or transcribe speech may simply copy PII from its input, which is not
-            memorization. Each sample has an identifying key, such as a name or a face, and we track where the PII
+            can read text in images or transcribe speech may simply copy PII from its input, which is not memorization. Each sample has an identifying key, such as a name or a face, and we track where the PII
             appears:
           </p>
         </div>
