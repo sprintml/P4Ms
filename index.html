@@ -35,7 +35,7 @@
             <a href="https://aaai.org/conference/aaai/aaai-27/" target="_blank" rel="noopener noreferrer">
               <img src="static/images/aaai_logo.svg" alt="AAAI logo" class="venue-logo">
             </a>
-            <p class="venue-name">AAAI 2027</p>
+            <p class="venue-name">Accepted at AAAI 2027</p>
           </div>
 
           <div class="is-size-5 publication-authors">
@@ -332,7 +332,7 @@
         <figure class="paper-figure figure-wide">
           <img src="static/images/leakage_per_stage.png" alt="Bar chart of TPR at 5% FPR for each checkpoint, from text pretraining to the final visual and spoken question answering models, per backbone.">
           <figcaption>
-            Leakage at each checkpoint of the pipeline, in TPR@5%FPR (%), for PII seen once at that stage.
+            Leakage at each checkpoint of the pipeline, in TPR@5%FPR, for PII seen once at that stage.
             "Avg 1B" is the average over the four 1B backbones.
           </figcaption>
         </figure>
@@ -384,7 +384,7 @@
         <figure class="paper-figure figure-wide">
           <img src="static/images/leakage_from_earlier_stages.png" alt="Bar charts of leakage of personal data from the text pretraining, text instruction, vision pretraining and speech pretraining stages, measured on later models.">
           <figcaption>
-            Leakage of PII from earlier stages, in TPR@5%FPR (%). The star marks the baseline models. The other
+            Leakage of PII from earlier stages, in TPR@5%FPR. The star marks the baseline models. The other
             groups show leakage from later models on the same data. Faded bars indicate leakage at or below the
             baseline. Colored bars indicate higher leakage. We omit θ<sub>VP</sub> and θ<sub>SP</sub> from the TP
             and TI panels because they show no TP or TI leakage.
@@ -429,7 +429,7 @@
         </div>
 
         <p class="table-caption">
-          <b>Table 1.</b> Leakage of θ<sub>TSVQA</sub> models across modalities, in TPR@5%FPR (%). The chance level is 5%.
+          <b>Table 1.</b> Leakage of θ<sub>TSVQA</sub> models across modalities, in TPR@5%FPR. The chance level is 5%.
           "Trained on" is the modality in which the PII appeared during training. "Queried with" is the modality
           used to test it. Underlined values are within-modality queries. Gray cells show no significant leakage
           above chance (p<sub>Holm</sub> ≥ 0.05). We use the Holm correction to account for multiple comparisons.
@@ -597,17 +597,15 @@
             </li>
           </ul>
           <p>
-            We measure utility with MMAU SQA for θ<sub>SQA</sub>, and with SynthDoG and MMBench for
-            θ<sub>VQA</sub>.
+            We measure utility with MMAU SQA for θ<sub>SQA</sub>, and with SynthDoG and MMBench for θ<sub>VQA</sub>.
           </p>
         </div>
 
         <p class="table-caption">
-          <b>Table 2.</b> Leakage (TPR@5%FPR, %) and utility after PII scrubbing. For each scrubber, leakage is
-          measured on the PII that survives its filtering, not on all original PII. Arrows show the change compared
-          with no defense. Green indicates lower leakage or better utility; red indicates higher leakage or worse utility.
-          Bold values mark the lowest leakage and best utility among the scrubbers. Upward
-          arrows in the headers mean higher is better; downward arrows mean lower is better.
+          <b>Table 2.</b> Leakage (TPR@5%FPR) and utility after PII scrubbing. For each scrubber, leakage is
+          measured on the PII that survives its filtering. Arrows show the change compared to without a defense.
+          Green indicates lower leakage or better utility, while red indicates higher leakage or worse utility.
+          Bold values mark the lowest leakage and best utility among the scrubbers. 
         </p>
         <div class="table-scroll">
           <table class="result-table">
@@ -655,7 +653,7 @@
           <img src="static/images/defense_privacy_utility.png" alt="Scatter plots of utility against leakage for gradient clipping, gradient noise and weight decay settings, with the Pareto front.">
           <figcaption>
             Privacy and utility of model-level defenses. Each point is one setting. The x axis is leakage
-            (TPR@5%FPR, %), and the y axis is utility, so the best settings sit top left. The SynthDoG axis is
+            (TPR@5%FPR), and the y axis is utility, so the best settings sit top left. The SynthDoG axis is
             reversed because lower is better for this metric. GC denotes gradient clipping with maximum norm τ.
             Noise denotes Gaussian noise on the gradients with standard deviation σ. WD denotes weight decay
             with strength λ. The dark line marks the Pareto front. No other setting performs better on both privacy and utility
