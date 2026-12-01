@@ -28,10 +28,18 @@
         <div class="column has-text-centered">
           <h1 class="paper-title">P4Ms: Privacy Measurements for Multistage and Multimodal Models</h1>
 
+          <!-- Conference where the paper is accepted -->
+          <div class="venue">
+            <a href="https://aaai.org/conference/aaai/aaai-27/" target="_blank" rel="noopener noreferrer">
+              <img src="static/images/aaai_logo.svg" alt="AAAI logo" class="venue-logo">
+            </a>
+            <p class="venue-name">AAAI 2027</p>
+          </div>
+
           <div class="is-size-5 publication-authors">
             <span class="author-block"><a href="https://bartlomiejmarek.github.io/" target="_blank">Bartłomiej Marek</a><sup>1*</sup>,</span>
-            <span class="author-block">Antoni Kowalczuk<sup>1*</sup>,</span>
-            <span class="author-block">Om Thakkar<sup>2</sup>,</span>
+            <span class="author-block"><a href="https://antonikowalczuk.com/" target="_blank">Antoni Kowalczuk</a><sup>1*</sup>,</span>
+            <span class="author-block"><a href="https://www.omthakkar.com/" target="_blank">Om Thakkar</a><sup>2</sup>,</span>
             <span class="author-block"><a href="https://adam-dziedzic.com/" target="_blank">Adam Dziedzic</a><sup>1</sup>,</span>
             <span class="author-block"><a href="https://franziska-boenisch.de/" target="_blank">Franziska Boenisch</a><sup>1</sup></span>
           </div>
@@ -89,7 +97,7 @@
         We introduce <strong>P4Ms</strong>, a benchmark dataset with synthetic personal data across five training
         stages and three modalities. Our audit of <strong>158 models</strong> finds the most leakage in the
         final multimodal adaptation stage and in the vision and speech modalities. Greedy decoding extracts
-        up to 42.0% of the personal data. Every defense we test comes with a cost in utility, data or compute.
+        up to 42.0% of the personal data. Every defense we test comes with a cost in utility, compute or even increased privacy risks.
       </p>
     </div>
   </div>

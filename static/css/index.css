@@ -20,6 +20,23 @@ body {
   margin: 0 auto 0.75rem auto;
 }
 
+/* Conference logo and name under the title */
+.venue {
+  margin-bottom: 1rem;
+}
+
+.venue-logo {
+  height: 48px;
+  width: auto;
+}
+
+.venue-name {
+  font-family: 'Google Sans', sans-serif;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #003973; /* dark blue of the AAAI logo */
+}
+
 .publication-authors a {
   color: hsl(204, 86%, 53%) !important;
 }
