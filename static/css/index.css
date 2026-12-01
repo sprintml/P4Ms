@@ -682,3 +682,343 @@ body {
     max-width: 95%;
   }
 }
+
+/* ---------- Figure animations, run by static/js/animate.js ---------- */
+
+/* All timings of the animations. A part with step n starts at n times the step gap. */
+:root {
+  --plot-step-gap: 0.25s;      /* between two groups of bars, or two points */
+  --plot-grow: 0.6s;           /* a bar growing, an error bar or area fading in, a point appearing */
+  --plot-line-draw: 2s;        /* a line drawing from left to right */
+  --pipeline-step-gap: 0.45s;  /* a dot crossing one link; the next box lights up when it arrives */
+  --pipeline-light: 0.7s;      /* a box lighting up */
+  --anim-ease: cubic-bezier(0.25, 0.8, 0.35, 1);
+}
+
+/* The defenses plot has 13 steps, so its points follow each other faster */
+#figure-defenses {
+  --plot-step-gap: 0.12s;
+}
+
+/* A plot swapped in as SVG fills the figure's width */
+.plot-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* Before a figure plays, its moving parts wait hidden. Without the script, nothing is hidden. */
+.anim-ready:not(.is-playing) .anim-part,
+.anim-ready:not(.is-playing) .pipeline-tag {
+  visibility: hidden;
+}
+
+.is-playing .anim-part {
+  animation: var(--plot-grow) var(--anim-ease) calc(var(--step) * var(--plot-step-gap)) both;
+}
+
+/* Bars are uncovered from the bottom, so their 3B and 7B patterns are not stretched */
+.is-playing .anim-bar { animation-name: uncover-up; }
+
+/* An error bar appears once its bar has grown */
+.is-playing .anim-err {
+  animation-name: fade-in;
+  animation-delay: calc(var(--step) * var(--plot-step-gap) + var(--plot-grow));
+}
+
+.is-playing .anim-line,
+.is-playing .anim-front {
+  animation-name: uncover-right;
+  animation-duration: var(--plot-line-draw);
+  animation-timing-function: linear;
+}
+
+.is-playing .anim-area { animation-name: fade-in; }
+
+.is-playing .anim-point,
+.is-playing .anim-star {
+  animation-name: pop-in;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+@keyframes uncover-up {
+  from { clip-path: inset(100% 0 0 0); }
+  to { clip-path: inset(0 0 0 0); }
+}
+
+@keyframes uncover-right {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0 0 0 0); }
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes pop-in {
+  from { opacity: 0; transform: scale(0); }
+  70% { opacity: 1; transform: scale(1.25); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+/* Training pipeline, drawn like the stage picker of the example samples */
+.stage-base { --stage-color: #1287a8; }
+.stage-final { --stage-color: #3a4045; }
+
+.pipeline {
+  display: grid;
+  grid-template-columns:
+    minmax(0, 0.8fr) 1.25rem minmax(0, 1fr) 1.25rem minmax(0, 1fr) 1.25rem
+    minmax(0, 1.1fr) 1.25rem minmax(0, 1fr) 1.25rem minmax(0, 0.8fr);
+  align-items: center;
+  font-family: 'Google Sans', sans-serif;
+}
+
+.pipeline-branch {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.pipeline-box {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.2rem 0.35rem;
+  padding: 0.45rem 0.4rem;
+  border: 2px solid var(--stage-color);
+  border-radius: 10px;
+  background-color: #fff;
+  color: #333;
+  font-size: 0.85rem;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.pipeline-box svg {
+  flex-shrink: 0;
+  color: var(--stage-color);
+}
+
+/* The tag starts on its own line, under the stage name */
+.pipeline-tag {
+  flex-basis: 100%;
+  font-size: 0.72rem;
+  white-space: normal;
+}
+
+/* A link takes the row height; its drawing fills it without adding height */
+.pipeline-link {
+  position: relative;
+  align-self: stretch;
+}
+
+.pipeline-link > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.pipeline-link path {
+  fill: none;
+  stroke: #888;
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
+
+/* Arrowheads at the end of each link: one in the middle, or one per branch after the fork */
+.pipeline-link::after,
+.pipeline-fork::before {
+  content: "";
+  position: absolute;
+  right: -1px;
+  top: var(--head-y, 50%);
+  border-left: 7px solid #888;
+  border-top: 4.5px solid transparent;
+  border-bottom: 4.5px solid transparent;
+  transform: translateY(-50%);
+}
+
+.pipeline-fork::before { --head-y: 25%; }
+.pipeline-fork::after { --head-y: 75%; }
+
+/* The dot only shows while it moves */
+.pipeline-dot {
+  position: absolute;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background-color: #f2c200;
+  box-shadow: 0 0 0 2px #fff, 0 0 6px 2px rgba(217, 179, 0, 0.8);
+  transform: translate(-50%, -50%);
+  opacity: 0;
+}
+
+.anim-ready:not(.is-playing) .pipeline-box {
+  opacity: 0.35;
+}
+
+.is-playing .pipeline-box {
+  animation: stage-light var(--pipeline-light) ease-out calc(var(--step) * var(--pipeline-step-gap)) both;
+}
+
+.is-playing .pipeline-tag {
+  animation: pop-in var(--pipeline-light) var(--anim-ease) calc(var(--step) * var(--pipeline-step-gap) + 0.15s) both;
+}
+
+/* No fill mode: outside its own move, the dot falls back to its hidden style */
+.is-playing .pipeline-link .pipeline-dot {
+  animation: dot-straight var(--pipeline-step-gap) linear calc(var(--step) * var(--pipeline-step-gap));
+}
+
+.is-playing .pipeline-fork .dot-upper { animation-name: dot-fork-upper; }
+.is-playing .pipeline-fork .dot-lower { animation-name: dot-fork-lower; }
+.is-playing .pipeline-join .dot-upper { animation-name: dot-join-upper; }
+.is-playing .pipeline-join .dot-lower { animation-name: dot-join-lower; }
+
+@keyframes stage-light {
+  from { opacity: 0.35; box-shadow: 0 0 0 0 transparent; }
+  45% { opacity: 1; box-shadow: 0 0 0 6px color-mix(in srgb, var(--stage-color) 35%, transparent); }
+  to { opacity: 1; box-shadow: 0 0 0 0 transparent; }
+}
+
+/* Dot paths follow the link drawings above, in the same coordinates (x and y in percent of the link) */
+@keyframes dot-straight {
+  from { left: 0; top: 50%; opacity: 1; }
+  to { left: 100%; top: 50%; opacity: 1; }
+}
+
+@keyframes dot-fork-upper {
+  from { left: 0; top: 50%; opacity: 1; }
+  20% { left: 40%; top: 50%; }
+  75% { left: 40%; top: 25%; }
+  to { left: 100%; top: 25%; opacity: 1; }
+}
+
+@keyframes dot-fork-lower {
+  from { left: 0; top: 50%; opacity: 1; }
+  20% { left: 40%; top: 50%; }
+  75% { left: 40%; top: 75%; }
+  to { left: 100%; top: 75%; opacity: 1; }
+}
+
+@keyframes dot-join-upper {
+  from { left: 0; top: 25%; opacity: 1; }
+  25% { left: 60%; top: 25%; }
+  80% { left: 60%; top: 50%; }
+  to { left: 100%; top: 50%; opacity: 1; }
+}
+
+@keyframes dot-join-lower {
+  from { left: 0; top: 75%; opacity: 1; }
+  25% { left: 60%; top: 75%; }
+  80% { left: 60%; top: 50%; }
+  to { left: 100%; top: 50%; opacity: 1; }
+}
+
+/* On narrow screens the pipeline runs from top to bottom; vision and speech sit side by side */
+@media screen and (max-width: 768px) {
+  .pipeline {
+    grid-template-columns: minmax(0, 1fr);
+    grid-auto-rows: auto;
+    justify-items: center;
+  }
+
+  .pipeline > .pipeline-box {
+    width: min(100%, 15rem);
+  }
+
+  .pipeline-branch {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+  }
+
+  .pipeline-link {
+    width: 100%;
+    height: 1.6rem;
+  }
+
+  .pipeline-link > svg {
+    display: none;
+  }
+
+  /* Straight links: one line down the middle. The fork and the join split and merge at 25% and 75%. */
+  .pipeline-link {
+    background: linear-gradient(#888, #888) 50% 0 / 2px 100% no-repeat;
+  }
+
+  .pipeline-fork {
+    background:
+      linear-gradient(#888, #888) 50% 0 / 2px 50% no-repeat,
+      linear-gradient(#888, #888) 50% 50% / 50% 2px no-repeat,
+      linear-gradient(#888, #888) 25% 100% / 2px 50% no-repeat,
+      linear-gradient(#888, #888) 75% 100% / 2px 50% no-repeat;
+  }
+
+  .pipeline-join {
+    background:
+      linear-gradient(#888, #888) 25% 0 / 2px 50% no-repeat,
+      linear-gradient(#888, #888) 75% 0 / 2px 50% no-repeat,
+      linear-gradient(#888, #888) 50% 50% / 50% 2px no-repeat,
+      linear-gradient(#888, #888) 50% 100% / 2px 50% no-repeat;
+  }
+
+  .pipeline-link::after,
+  .pipeline-fork::before {
+    top: auto;
+    right: auto;
+    bottom: -1px;
+    left: var(--head-x, 50%);
+    border-left: 4.5px solid transparent;
+    border-right: 4.5px solid transparent;
+    border-top: 7px solid #888;
+    border-bottom: 0;
+    transform: translateX(-50%);
+  }
+
+  .pipeline-fork::before { --head-x: 25%; }
+  .pipeline-fork::after { --head-x: 75%; }
+
+  .is-playing .pipeline-link .pipeline-dot { animation-name: dot-down; }
+  .is-playing .pipeline-fork .dot-upper { animation-name: dot-fork-left; }
+  .is-playing .pipeline-fork .dot-lower { animation-name: dot-fork-right; }
+  .is-playing .pipeline-join .dot-upper { animation-name: dot-join-left; }
+  .is-playing .pipeline-join .dot-lower { animation-name: dot-join-right; }
+}
+
+/* The narrow-screen dot paths: the wide-screen paths turned on their side */
+@keyframes dot-down {
+  from { left: 50%; top: 0; opacity: 1; }
+  to { left: 50%; top: 100%; opacity: 1; }
+}
+
+@keyframes dot-fork-left {
+  from { left: 50%; top: 0; opacity: 1; }
+  30% { left: 50%; top: 50%; }
+  70% { left: 25%; top: 50%; }
+  to { left: 25%; top: 100%; opacity: 1; }
+}
+
+@keyframes dot-fork-right {
+  from { left: 50%; top: 0; opacity: 1; }
+  30% { left: 50%; top: 50%; }
+  70% { left: 75%; top: 50%; }
+  to { left: 75%; top: 100%; opacity: 1; }
+}
+
+@keyframes dot-join-left {
+  from { left: 25%; top: 0; opacity: 1; }
+  30% { left: 25%; top: 50%; }
+  70% { left: 50%; top: 50%; }
+  to { left: 50%; top: 100%; opacity: 1; }
+}
+
+@keyframes dot-join-right {
+  from { left: 75%; top: 0; opacity: 1; }
+  30% { left: 75%; top: 50%; }
+  70% { left: 50%; top: 50%; }
+  to { left: 50%; top: 100%; opacity: 1; }
+}

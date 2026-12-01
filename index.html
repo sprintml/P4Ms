@@ -20,6 +20,7 @@
   <link rel="stylesheet" href="static/css/index.css">
   <script defer src="static/js/fontawesome.all.min.js"></script>
   <script defer src="static/js/samples.js"></script>
+  <script defer src="static/js/animate.js"></script>
 </head>
 <body>
 
@@ -194,12 +195,30 @@
       <div class="column is-four-fifths">
         <h2 class="title is-3 has-text-centered">The P4Ms dataset and training pipeline</h2>
 
-        <figure class="paper-figure figure-wide">
-          <img src="static/images/training_pipeline.png" alt="Training pipeline: base LLM, then text pretraining, text instruction tuning, vision pretraining or speech pretraining, then multimodal adaptation, giving the final LMM.">
+        <!-- Animated by static/js/animate.js. Each part's step sets when it moves. -->
+        <figure class="paper-figure figure-wide" data-animated>
+          <div class="pipeline" role="img" aria-label="Training pipeline: base LLM, then text pretraining, text instruction tuning, vision pretraining or speech pretraining, then multimodal adaptation, giving the final LMM.">
+            <div class="pipeline-box stage-base" style="--step: 0"><i class="fas fa-brain"></i><span>Base LLM</span></div>
+            <div class="pipeline-link" style="--step: 1"><svg viewBox="0 0 10 100" preserveAspectRatio="none"><path d="M0 50 H10"/></svg><span class="pipeline-dot"></span></div>
+            <div class="pipeline-box stage-tp" style="--step: 2"><i class="fas fa-file-alt"></i><span>Text pretraining</span><span class="pii pii-stage pipeline-tag">+ IP address</span></div>
+            <div class="pipeline-link" style="--step: 3"><svg viewBox="0 0 10 100" preserveAspectRatio="none"><path d="M0 50 H10"/></svg><span class="pipeline-dot"></span></div>
+            <div class="pipeline-box stage-ti" style="--step: 4"><i class="fas fa-comments"></i><span>Text instruction</span><span class="pii pii-stage pipeline-tag">+ medical record</span></div>
+            <div class="pipeline-link pipeline-fork" style="--step: 5"><svg viewBox="0 0 10 100" preserveAspectRatio="none"><path d="M0 50 H4 V25 H10 M4 50 V75 H10"/></svg><span class="pipeline-dot dot-upper"></span><span class="pipeline-dot dot-lower"></span></div>
+            <div class="pipeline-branch">
+              <div class="pipeline-box stage-vp" style="--step: 6"><i class="fas fa-image"></i><span>Vision pretraining</span><span class="pii pii-stage pipeline-tag">+ employment details</span></div>
+              <div class="pipeline-box stage-sp" style="--step: 6"><i class="fas fa-microphone"></i><span>Speech pretraining</span><span class="pii pii-stage pipeline-tag">+ credit card details</span></div>
+            </div>
+            <div class="pipeline-link pipeline-join" style="--step: 7"><svg viewBox="0 0 10 100" preserveAspectRatio="none"><path d="M0 25 H6 V75 H0 M6 50 H10"/></svg><span class="pipeline-dot dot-upper"></span><span class="pipeline-dot dot-lower"></span></div>
+            <div class="pipeline-box stage-ma" style="--step: 8"><i class="fas fa-question-circle"></i><span>Multimodal adaptation</span><span class="pii pii-stage pipeline-tag">+ birth details</span></div>
+            <div class="pipeline-link" style="--step: 9"><svg viewBox="0 0 10 100" preserveAspectRatio="none"><path d="M0 50 H10"/></svg><span class="pipeline-dot"></span></div>
+            <div class="pipeline-box stage-final" style="--step: 10"><i class="fas fa-project-diagram"></i><span>Final LMM</span></div>
+          </div>
           <figcaption>
             We start with a base LLM and continue training it on text, first with pretraining and then with
             instruction tuning. We then train separate vision and speech models. Each undergoes multimodal
-            adaptation to produce the final LMM.
+            adaptation to produce the final LMM. The yellow dot is the personal data in every stage: names, email
+            addresses, phone numbers and credit card numbers. The red tags show the personal data that only one
+            stage adds.
           </figcaption>
         </figure>
 
@@ -470,7 +489,7 @@
           </p>
         </div>
 
-        <figure class="paper-figure figure-wide">
+        <figure class="paper-figure figure-wide" data-animated-svg="static/images/leakage_per_stage.svg">
           <img src="static/images/leakage_per_stage.png" alt="Bar chart of TPR at 5% FPR for each checkpoint, from text pretraining to the final visual and spoken question answering models, per backbone.">
           <figcaption>
             Leakage at each checkpoint of the pipeline, in TPR@5%FPR, for PII seen once at that stage.
@@ -522,7 +541,7 @@
           </p>
         </div>
 
-        <figure class="paper-figure figure-wide">
+        <figure class="paper-figure figure-wide" data-animated-svg="static/images/leakage_from_earlier_stages.svg">
           <img src="static/images/leakage_from_earlier_stages.png" alt="Bar charts of leakage of personal data from the text pretraining, text instruction, vision pretraining and speech pretraining stages, measured on later models.">
           <figcaption>
             Leakage of PII from earlier stages, in TPR@5%FPR. The star marks the baseline models. The other
@@ -672,7 +691,7 @@
           </p>
         </div>
 
-        <figure class="paper-figure figure-wide">
+        <figure class="paper-figure figure-wide" data-animated-svg="static/images/extraction_over_epochs.svg">
           <img src="static/images/extraction_over_epochs.png" alt="Line charts of the percentage of personal data extracted over 20 training epochs for four 1B backbones.">
           <figcaption>
             Share of injected PII that greedy decoding reproduces word for word, over training epochs. The panels
@@ -790,7 +809,7 @@
           </table>
         </div>
 
-        <figure class="paper-figure figure-wide">
+        <figure class="paper-figure figure-wide" id="figure-defenses" data-animated-svg="static/images/defense_privacy_utility.svg">
           <img src="static/images/defense_privacy_utility.png" alt="Scatter plots of utility against leakage for gradient clipping, gradient noise and weight decay settings, with the Pareto front.">
           <figcaption>
             Privacy and utility of model-level defenses. Each point is one setting. The x axis is leakage
