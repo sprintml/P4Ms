@@ -149,7 +149,7 @@
           <p><strong>Contributions</strong></p>
           <ul>
             <li>
-              P4Ms contains synthetic personal data for five training stages and three modalities (text, images and speech). We use it to train 158 LMMs with six language model backbones.
+              P4Ms contains synthetic personal data for five training stages and three modalities (text, images and speech). We use it to train 158 LMMs with six LLMs backbones.
             </li>
             <li>
               Our membership inference framework measures leakage of <em>individual sensitive attributes</em>,
@@ -243,7 +243,7 @@
             distribution.
           </p>
           <p>
-            We train six language model backbones: OLMo2 1B and 7B, Llama3.2 1B and 3B, Gemma3 1B and Falcon3 1B.
+            We train six LLMs backbones: OLMo2 1B and 7B, Llama3.2 1B and 3B, Gemma3 1B and Falcon3 1B.
             Each stage runs for one epoch. To compare modalities, we also train models that answer questions
             using text, speech and images (θ<sub>TSVQA</sub>). Our 158 LMMs comprise 54 target models, 42 reference
             models for membership inference, 24 extraction models and 38 defense models.
@@ -489,7 +489,7 @@
               models. Different backbones also tend to leak different pieces of PII.
             </li>
             <li>
-              Training only a small image projector is enough to expose PII. With the language model frozen,
+              Training only a small image projector is enough to expose PII. With the LLM frozen,
               the θ<sub>VP</sub> models of Llama3.2 and OLMo2 reach 8.48% and 8.00% TPR@5%FPR.
             </li>
             <li>
