@@ -144,43 +144,31 @@
           <p><strong>Contributions</strong></p>
           <ul>
             <li>
-              P4Ms contains synthetic personal data for five training stages and
-              three modalities (text, images and speech). We use it to train 158 LMMs with six language model
-              backbones.
+              P4Ms contains synthetic personal data for five training stages and three modalities (text, images and speech). We use it to train 158 LMMs with six language model backbones.
             </li>
             <li>
-              We propose the first membership inference
-              framework that measures leakage of <em>individual sensitive attributes</em>, such as one email
-              address, across training stages and modalities.
+              We propose the membership inference framework that measures leakage of <em>individual sensitive attributes</em>, such as one email address, across training stages and modalities.
             </li>
             <li>
-              We measure membership leakage for text, images and speech, run
-              extraction attacks on 48 vision and speech LMMs, and evaluate data-level and model-level defenses.
+              We measure membership leakage for text, images and speech, run extraction attacks on 48 vision and speech LMMs, and evaluate data-level and model-level defenses.
             </li>
           </ul>
           <p><strong>Findings</strong></p>
           <ul>
             <li>
-              <strong>Leakage is highest in the final multimodal adaptation stage.</strong> Vision and speech
-              modalities leak more than text.
+              <strong>Leakage is highest in the final multimodal adaptation stage.</strong> Vision and speech modalities leak more than text.
             </li>
             <li>
-              <strong>Later training can increase leakage of earlier data.</strong> Models can become more likely
-              to expose personal data from earlier stages after further training.
+              <strong>Later training can increase leakage of earlier data.</strong> Models can become more likely to expose personal data from earlier stages after further training.
             </li>
             <li>
-              <strong>Cross-modal leakage is asymmetric.</strong> Visual queries expose speech training data more
-              than speech queries expose visual training data.
+              <strong>Cross-modal leakage is asymmetric.</strong> Visual queries expose speech training data more than speech queries expose visual training data.
             </li>
             <li>
-              <strong>Models reproduce personal data.</strong> Greedy decoding recovers up to 42.0% of injected
-              personal data, and up to 87.9% when it appears only in the supervised answer. Extraction stays near
-              zero for several epochs and then rises sharply.
+              <strong>Models reproduce personal data.</strong> Greedy decoding recovers up to 42.0% of injected personal data, and up to 87.9% when it appears only in the supervised answer. Extraction stays near zero for several epochs and then rises sharply.
             </li>
             <li>
-              <strong>Defenses come at a cost.</strong> Scrubbing can increase the observed leakage of the
-              personal data that survives it. Model-level defenses give modest protection at a cost in utility or
-              compute.
+              <strong>Defenses come at a cost.</strong> Scrubbing can increase the observed leakage of the personal data that survives it. Model-level defenses give modest protection at a cost in utility or compute.
             </li>
           </ul>
         </div>
@@ -209,18 +197,15 @@
           <p>
             P4Ms contains profiles for over 4,200 synthetic people. Each person has one fixed profile with identity, contact,
             financial, medical and demographic details. We build samples for each stage of an established LMM
-            training pipeline, so that we control where each piece of personal data appears.
-            We use no real personal data.
+            training pipeline, so that we have control over the placement of the personal data.
           </p>
 
           <p><strong>Training stages</strong></p>
           <dl class="term-list">
             <dt>Text pretraining (TP)</dt>
-            <dd>We continue language model pretraining on DCLM web text mixed with P4Ms stories. The stories are
-              written by GPT-4.1, GPT-5, GPT-5.5 and GPT-5.6, and also contain an IP address.</dd>
+            <dd>We continue language model pretraining on DCLM web text mixed with P4Ms stories. The stories are written by GPT-4.1, GPT-5, GPT-5.5 and GPT-5.6, and also contain an IP address.</dd>
             <dt>Text instruction (TI)</dt>
-            <dd>We instruction-tune on Tülu 3 mixed with P4Ms conversations between doctors and patients that contain medical conditions
-              and blood type.</dd>
+            <dd>We instruction-tune on Tülu 3 mixed with P4Ms conversations between doctors and patients that contain medical conditions and blood type.</dd>
             <dt>Vision pretraining (VP)</dt>
             <dd>We attach a CLIP image encoder and train a small projector on image captioning data and P4Ms
               portraits. The portraits are made with GPT-Image 1, and their captions contain PII, a job role and an
@@ -238,9 +223,8 @@
           <p>
             <strong>Universal PII</strong> (email address, phone number and credit card number) appears in every
             stage. <strong>Stage-specific PII</strong> appears in one stage only, for example IP addresses in TP only.
-            This distinction lets us compare single and repeated exposure and identify the stage where leaked data first appeared. For every
-            stage we also build samples <em>without</em> PII in the same way, for example screenshots with animals
-            instead of people, to check whether the results reflect PII memorization or artifacts of synthetic data.
+            For every stage we also build samples <em>without</em> PII, for example screenshots with animals
+            instead of people,  so that P4Ms more closely resemble the training-data distribution rather than appearing as extreme outliers.
           </p>
           <p>
             <strong>Models.</strong> We train OLMo2 1B and 7B, Llama3.2 1B and 3B, Gemma3 1B and Falcon3 1B. Each
@@ -611,7 +595,8 @@
         <p class="table-caption">
           <b>Table 2.</b> Leakage (TPR@5%FPR, %) and utility after PII scrubbing. For each scrubber, leakage is
           measured on the PII that survives its filtering, not on all original PII. Arrows show the change compared
-          with no defense. Bold values mark the lowest leakage and best utility among the scrubbers. Upward
+          with no defense: green for lower leakage or better utility, red for higher leakage or worse utility.
+          Bold values mark the lowest leakage and best utility among the scrubbers. Upward
           arrows in the headers mean higher is better; downward arrows mean lower is better.
         </p>
         <div class="table-scroll">
@@ -634,23 +619,23 @@
               </tr>
               <tr>
                 <td class="row-label group-start">OpenPipe</td>
-                <td class="group-start">40.33 ↗</td><td class="group-start">33.03 ↘</td>
-                <td class="group-start">36.16 ↗</td><td class="group-start">15.33 ↗</td><td class="group-start"><b>54.95</b> ↗</td>
+                <td class="group-start">40.33 <span class="change-worse">↗</span></td><td class="group-start">33.03 <span class="change-worse">↘</span></td>
+                <td class="group-start">36.16 <span class="change-worse">↗</span></td><td class="group-start">15.33 <span class="change-worse">↗</span></td><td class="group-start"><b>54.95</b> <span class="change-better">↗</span></td>
               </tr>
               <tr>
                 <td class="row-label">Piiranha</td>
-                <td>23.50 ↗</td><td>35.14 ↘</td>
-                <td>19.71 ↗</td><td>15.08 ↗</td><td>49.87 ↗</td>
+                <td>23.50 <span class="change-worse">↗</span></td><td>35.14 <span class="change-worse">↘</span></td>
+                <td>19.71 <span class="change-worse">↗</span></td><td>15.08 <span class="change-worse">↗</span></td><td>49.87 <span class="change-better">↗</span></td>
               </tr>
               <tr>
                 <td class="row-label">Presidio</td>
-                <td><b>9.28</b> ↗</td><td>29.43 ↘</td>
-                <td><b>14.53</b> ↗</td><td>16.05 ↗</td><td>43.71 ↘</td>
+                <td><b>9.28</b> <span class="change-worse">↗</span></td><td>29.43 <span class="change-worse">↘</span></td>
+                <td><b>14.53</b> <span class="change-worse">↗</span></td><td>16.05 <span class="change-worse">↗</span></td><td>43.71 <span class="change-worse">↘</span></td>
               </tr>
               <tr>
                 <td class="row-label">scrubadub</td>
-                <td>9.88 ↗</td><td><b>37.84</b> →</td>
-                <td>16.17 ↗</td><td><b>12.98</b> ↘</td><td>50.33 ↗</td>
+                <td>9.88 <span class="change-worse">↗</span></td><td><b>37.84</b> →</td>
+                <td>16.17 <span class="change-worse">↗</span></td><td><b>12.98</b> <span class="change-better">↘</span></td><td>50.33 <span class="change-better">↗</span></td>
               </tr>
             </tbody>
           </table>

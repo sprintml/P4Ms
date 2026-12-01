@@ -130,6 +130,15 @@ body {
   border-top: 1px solid #000;
 }
 
+/* Arrows that show the change compared with no defense */
+.result-table .change-better {
+  color: #1a7f37; /* green: lower leakage or better utility */
+}
+
+.result-table .change-worse {
+  color: #cf222e; /* red: higher leakage or worse utility */
+}
+
 /* Cells with no significant leakage above chance */
 .result-table td.not-above-chance {
   background-color: #e8e8e8;
