@@ -57,16 +57,19 @@ move: the training pipeline and four result plots. Each animation shows somethin
 
 ## The four moving plots
 
-**Export, in the research project** (`/storage4/bartekmarek/projects/multimodality_privacy`)
-- `save_figure`, the shared helper in `src/plot_utils.py` that saves every plot, also writes an SVG next to the
-  PNG and the PDF. The PNG and PDF stay exactly as they are now.
-- A new small helper, `tag_for_animation`, gives a plot part a name inside the SVG, such as "bar, stage 3".
-  It is called where each script draws its data:
-  - lines in `src/plots/extraction.py`
-  - bars and error bars in `src/plots/leakage_per_stage.py` and `src/plots/ci_bars.py`
-  - bars and baseline stars in `src/plots/prev_stages_appx.py`
-  - points, the Pareto front line and the gray area in `src/plots/defense_pareto.py`
+**Export, by a separate script in this webpage project**
+- The research project (`/storage4/bartekmarek/projects/multimodality_privacy`) has about 900 uncommitted
+  changed lines in its plotting files. So we do not edit it.
+- `tools/export_animated_plots.py`, the script that turns the paper plots into animated SVG files, runs the four
+  plotting scripts unchanged, with the research project's Python environment.
+- While it runs, it swaps their shared save step, `save_figure`, for a web version. The web version first saves
+  the usual PNG and PDF, then names the moving parts by kind, then saves an SVG:
+  - bars, error bars and lines in the extraction and leakage plots
+  - baseline stars in the "earlier stages" plot
+  - points, the Pareto front line and the gray area in the defenses plot
 - Axes, legends and titles get no name, so they stay still.
+- Downside: the export relies on the save step being called `save_figure`. If it is renamed, the export needs a
+  one-line fix.
 
 **What moves, plot by plot** (about 2 seconds each)
 - **Extraction over epochs:** all four model lines draw from left to right together. Readers see them stay
