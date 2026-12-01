@@ -1,9 +1,4 @@
 # P4Ms: Privacy Measurements for Multistage and Multimodal Models
-git branch -M main
-git remote add origin https://github.com/sprintml/p4ms_webpage.git
-git push -u origin main
-
-Project page for the paper. Open `index.html` in a browser, or serve this folder with GitHub Pages.
 
 **TL;DR:** P4Ms is a benchmark dataset that places synthetic personal data into every training stage and
 modality of a large multimodal model. Auditing 158 models shows that the final multimodal adaptation stage and
@@ -25,21 +20,3 @@ extract up to 42.0% of PII, with the success increasing sharply once training cr
 these risks, we evaluate both data-level and model-level defenses on the most vulnerable models. Scrubbing can
 increase observed membership-inference leakage among surviving PII. Model-level defenses provide modest
 protection at varying utility costs.
-
-## Where the figures come from
-
-The PNG files in `static/images/` are rendered from the paper's figures (screen colors, not the print colors
-used in the AAAI build):
-
-| Page file | Source |
-|---|---|
-| `dataset_card.png` | paper repo `fig/m_sprint_dataset/p4ms_dataset_card.pdf` |
-| `training_pipeline.png` | paper repo `fig_rgb_backup/fig/multimodal_model_setup2_new.pdf` |
-| `leakage_per_stage.png` | `results_fresh_nonmembers/paper/fresh/figures/leakage_per_stage_fft.pdf` |
-| `leakage_from_earlier_stages.png` | `results_fresh_nonmembers/paper/fresh/figures/appx_all_stages_barplots.pdf` |
-| `extraction_over_epochs.png` | `results_fresh_nonmembers/paper/extraction_verbatim/extraction_main_vision_and_speech.pdf` |
-| `defense_privacy_utility.png` | `results_fresh_nonmembers/paper/fig5_larger_2026-12-01/figures/defense_pareto.pdf` |
-
-The `results_fresh_nonmembers` folder is `/storage1/multimodal_memorization/results_fresh_nonmembers/`.
-
-This page was built from the [Academic Project Page Template](https://github.com/eliahuhorwitz/Academic-project-page-template).
