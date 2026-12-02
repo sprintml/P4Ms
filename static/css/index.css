@@ -101,8 +101,15 @@ body {
   font-size: 0.9em;
 }
 
-.result-table th,
-.result-table td {
+/* A table that spans the whole text column, like the wide figures */
+.result-table.table-full-width {
+  width: 100%;
+}
+
+/* "table" in the selector outranks Bulma's "table td:not([align])" rule,
+   which would otherwise align every cell to the left */
+table.result-table th,
+table.result-table td {
   padding: 4px 8px;
   text-align: center;
   border-bottom: 1px solid #ddd;
