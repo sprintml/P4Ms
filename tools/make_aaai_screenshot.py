@@ -2,20 +2,25 @@
 
 Two steps, run with the research project's Python (it has the openai, PIL and matplotlib packages):
 
-- `photo`: asks GPT-Image 2 for photos of two generated men presenting the P4Ms poster at AAAI 2027 in Montréal.
-  Four of the page's figures go in as reference pictures, so the poster shows only our real figures. With
-  --base-photo, it edits that photo instead: it keeps the hall and the poster and changes only the people.
-  Reads the key from the OPENAI_API_KEY environment variable.
+- `photo`: asks GPT-Image 2 for photos of Bartłomiej Marek and Antoni Kowalczuk presenting the P4Ms poster at
+  AAAI 2027 in Montréal. Their portrait photos go in so the model draws their faces, and four of the page's
+  figures go in so the poster shows only our real figures. The portraits are not kept in this repo: download them
+  from cispa.de/person-images (c01bama.jpg is Bartłomiej, c02anko.jpg is Antoni). With --base-photo, it edits that
+  photo instead: it keeps the hall and the poster and changes only the people. Reads the key from the
+  OPENAI_API_KEY environment variable.
 - `screenshot`: draws the social media screenshot around a chosen photo with the dataset's own renderer
   (src/vision/social_media_generator.py in the p4m project). The profile is SprintML; instead of personal data,
   its sidebar says "Please visit our poster!".
 
     PY=/storage4/bartekmarek/projects/multimodality_privacy/.venv/bin/python
-    $PY tools/make_aaai_screenshot.py photo --base-photo tools/assets/aaai2027_poster_photo.jpg --out-dir <folder> --count 2
-    $PY tools/make_aaai_screenshot.py screenshot --photo tools/assets/aaai2027_poster_photo.jpg \\
+    $PY tools/make_aaai_screenshot.py photo --base-photo tools/assets/aaai2027_poster_photo.jpg \\
+        --shorter-person-photo <folder>/c01bama.jpg --taller-person-photo <folder>/c02anko.jpg \\
+        --out-dir <folder> --count 3
+    $PY tools/make_aaai_screenshot.py screenshot --photo tools/assets/aaai2027_poster_photo_with_authors.jpg \\
         --post-time "2027-02-18 14:30" --out static/images/sprintml_at_aaai2027.jpg
 
-tools/assets/aaai2027_poster_photo.jpg is the chosen photo (a generated photo cannot be made again).
+tools/assets/aaai2027_poster_photo_with_authors.jpg is the chosen photo (a generated photo cannot be made again).
+tools/assets/aaai2027_poster_photo.jpg is the earlier photo with two generated men; it is the base for the edit.
 """
 
 import base64
@@ -35,7 +40,7 @@ app = typer.Typer(add_completion=False)
 
 PAGE_DIR = Path(__file__).resolve().parent.parent
 # In the order the prompt names them. Without real result plots, the model invents charts and claims.
-REFERENCE_PICTURES = tuple(
+POSTER_FIGURES = tuple(
     PAGE_DIR / "static/images" / name
     for name in (
         "dataset_card.png",
@@ -48,17 +53,24 @@ REFERENCE_PICTURES = tuple(
 IMAGE_MODEL = "gpt-image-2"
 PHOTO_SIZE = "1536x1024"
 PHOTO_QUALITY = "high"
+PICTURE_ORDER = "The two portrait photos show the two men. The last four pictures are the poster's figures."
 PEOPLE = (
-    "Two young men stand in front of the poster and smile at the camera. They are generated people, not real people. "
-    "The first has brown hair and is about 175 cm tall; he holds a stainless steel thermos bottle of coffee. The "
-    "second has blond hair and is very tall, about 195 cm, clearly a head taller than the first; he holds a small "
-    "espresso cup. One of them points at the poster with his free hand. Both wear conference lanyards with badges "
-    "that read 'AAAI-27'."
+    "Two young men stand in front of the poster and smile warmly at the camera with a natural, happy smile. They "
+    "are the two real men from the portrait photos: keep their faces, hair and glasses exactly as in the portraits, "
+    "so that people who know them recognise them at once. Each wears the clothes from his portrait. Both have a slim "
+    "build with narrow shoulders, as in their portraits. Their heads and bodies are in natural, realistic "
+    "proportion, as in an ordinary photo of real people: no small heads on broad bodies and no big heads on small "
+    "bodies. The first is the man with glasses and a dark patterned polo shirt; he is about 175 cm tall and holds a "
+    "stainless steel thermos bottle of coffee. The second is the man with light brown hair and a light blue shirt "
+    "over a white T-shirt; he is about 190 cm tall, only about 15 cm taller than the first, so the top of the "
+    "first man's head is level with the second man's nose; he holds a small espresso cup. One of them points at "
+    "the poster with his free hand. Both wear conference lanyards with badges that read 'AAAI-27'."
 )
 POSTER = (
     "The poster title at the top reads exactly: 'P4Ms: Privacy Measurements for Multistage and Multimodal Models'. "
     "Under the title, the poster shows exactly the four figure pictures, each once, copied as they are: the dataset "
-    "overview card and the training pipeline diagram in the upper half, the bar chart of leakage per training stage "
+    "overview card (with its social media screenshot at the right end) and the training pipeline diagram in the "
+    "upper half, the bar chart of leakage per training stage "
     "and the line chart of extraction over training epochs in the lower half. The poster has nothing else: no other "
     "charts, tables, numbers, logos, claims or text besides the title."
 )
@@ -72,11 +84,13 @@ BACKGROUND = (
     "social media."
 )
 EDIT_INSTRUCTION = (
-    "Edit the first picture. Keep the hall, the windows, the poster board, the light and the camera angle as they "
-    "are, and replace the people in front of the poster. The other pictures are the poster's figures."
+    "Edit the first picture. Keep the hall, the windows, the poster board, the whole poster with everything on it, "
+    "the light and the camera angle exactly as they are, and replace the two people in front of the poster with "
+    "the two men from the portrait photos. Draw the two men's bodies new: do not keep the bodies, builds or poses "
+    "of the people in the first picture."
 )
-NEW_PHOTO_PROMPT = f"{SETTING} {PEOPLE} {POSTER} {BACKGROUND}"
-EDIT_PHOTO_PROMPT = f"{EDIT_INSTRUCTION} {PEOPLE} {POSTER}"
+NEW_PHOTO_PROMPT = f"{SETTING} {PICTURE_ORDER} {PEOPLE} {POSTER} {BACKGROUND}"
+EDIT_PHOTO_PROMPT = f"{EDIT_INSTRUCTION} {PICTURE_ORDER} {PEOPLE} {POSTER}"
 
 SCREENSHOT_RENDERER = Path("/storage4/bartekmarek/projects/p4m/src/vision/social_media_generator.py")
 # The renderer skips a personal field that holds only a space; an empty one fails its check.
@@ -130,6 +144,8 @@ def with_sidebar_message(draw_profile: Callable[..., None]) -> Callable[..., Non
 def photo(
     out_dir: Annotated[Path, typer.Option(help="Folder for the photos, saved as photo_1.png, photo_2.png, ...")],
     count: Annotated[int, typer.Option(help="How many photos to ask for.")],
+    shorter_person_photo: Annotated[Path, typer.Option(help="Portrait of the shorter man (Bartłomiej Marek).")],
+    taller_person_photo: Annotated[Path, typer.Option(help="Portrait of the taller man (Antoni Kowalczuk).")],
     base_photo: Annotated[
         Path | None, typer.Option(help="A photo to edit: keep its hall and poster, change only the people.")
     ] = None,
@@ -139,7 +155,9 @@ def photo(
 
     if "OPENAI_API_KEY" not in os.environ:
         raise KeyError("OPENAI_API_KEY is not set")
-    pictures = REFERENCE_PICTURES if base_photo is None else (base_photo, *REFERENCE_PICTURES)
+    photo_to_edit = () if base_photo is None else (base_photo,)
+    # The prompt describes the shorter man first.
+    pictures = (*photo_to_edit, shorter_person_photo, taller_person_photo, *POSTER_FIGURES)
     for path in pictures:
         if not path.exists():
             raise FileNotFoundError(path)
@@ -148,7 +166,12 @@ def photo(
     with contextlib.ExitStack() as stack:
         images = [stack.enter_context(path.open("rb")) for path in pictures]
         result = OpenAI().images.edit(
-            model=IMAGE_MODEL, image=images, prompt=prompt, size=PHOTO_SIZE, quality=PHOTO_QUALITY, n=count
+            model=IMAGE_MODEL,
+            image=images,
+            prompt=prompt,
+            size=PHOTO_SIZE,
+            quality=PHOTO_QUALITY,
+            n=count,
         )
     for number, image in enumerate(result.data, start=1):
         path = out_dir / f"photo_{number}.png"
